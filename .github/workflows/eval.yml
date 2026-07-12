@@ -1,0 +1,108 @@
+name: Cost-optimization eval
+
+# Phase 4.2 — gates merges on the Phase 0 eval harness so cost / quality /
+# tool-efficiency regressions are caught at PR time rather than in production.
+#
+# Two jobs:
+#   - dry-run-suite: always runs (no API key needed). Verifies harness shape,
+#     dynamic-tool-loading recall, schema invariants. Fast.
+#   - live-baseline:  runs only on PRs against main, gated by the
+#     ANTHROPIC_API_KEY secret. Posts a cost summary to the PR.
+#
+# Spec: docs/specs/2026-05-08-mcp-cost-optimization-design.md §8
+
+on:
+  pull_request:
+    paths:
+      - "kubecraft_mcp/**"
+      - "tests/eval/**"
+      - "scripts/cost_ledger_report.py"
+      - "scripts/transport_probe.py"
+      - "scripts/audit_tool_schemas.py"
+      - "pyproject.toml"
+  workflow_dispatch:
+
+jobs:
+  dry-run-suite:
+    name: Eval harness (dry-run + ranker tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: |
+          pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-asyncio
+
+      - name: Run dynamic-tool-loading tests
+        run: pytest tests/eval/test_dynamic_tool_loading.py -v
+
+      - name: Eval harness dry run
+        run: python -m tests.eval.runner --dry-run
+
+      - name: Schema audit (non-blocking, surfaces worst offenders)
+        run: python scripts/audit_tool_schemas.py --top 15
+
+  live-baseline:
+    name: Live eval against Claude (cost gate)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: dry-run-suite
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      KUBECRAFT_COST_LEDGER: /tmp/eval-ledger.jsonl
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if API key not set
+        if: env.ANTHROPIC_API_KEY == ''
+        run: |
+          echo "::warning::ANTHROPIC_API_KEY secret unset; skipping live baseline"
+          echo "skip=true" >> "$GITHUB_OUTPUT"
+        id: gate
+
+      - name: Set up Python
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          pip install --upgrade pip
+          pip install -e .
+
+      - name: Run eval harness (live)
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python -m tests.eval.runner --live --output /tmp/eval-result.md
+
+      - name: Generate cost report
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python scripts/cost_ledger_report.py "$KUBECRAFT_COST_LEDGER" --by model > /tmp/cost-report.md
+          cat /tmp/cost-report.md
+
+      - name: Post comment on PR
+        if: steps.gate.outputs.skip != 'true'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body-path: /tmp/cost-report.md
+
+      - name: Upload artifacts
+        if: steps.gate.outputs.skip != 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            /tmp/eval-result.md
+            /tmp/cost-report.md
+            /tmp/eval-ledger.jsonl

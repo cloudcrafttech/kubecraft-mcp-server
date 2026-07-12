@@ -1,0 +1,16 @@
+{
+  "id": "07-cluster-health",
+  "category": "diagnostics",
+  "mode": "sync",
+  "prompt": "Give me an overall health snapshot of the cluster.",
+  "expected_tools": ["cluster_health_score"],
+  "must_call_tools": ["cluster_health_score"],
+  "rubric": [
+    "Reports the actual numeric health score (or letter grade) from the tool.",
+    "Names at least one specific issue contributing to the score.",
+    "Does not invent issues not present in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

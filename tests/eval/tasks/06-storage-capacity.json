@@ -1,0 +1,17 @@
+{
+  "id": "06-storage-capacity",
+  "category": "storage",
+  "mode": "sync",
+  "prompt": "Which PVCs are over 85% full and need attention?",
+  "expected_tools": ["analyze_storage_capacity"],
+  "must_call_tools": ["analyze_storage_capacity"],
+  "rubric": [
+    "Names the PVCs over 85% (with actual percentages, not generic 'high').",
+    "Includes the namespace for each named PVC.",
+    "Does not invent PVCs not in the tool output.",
+    "Does not flag PVCs under 85% as urgent."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

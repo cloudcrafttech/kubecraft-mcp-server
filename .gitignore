@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+*.png
+!kubecraft_mcp/k8s/logo.png
+!kubecraft_mcp/assets/logo.png
+!kubecraft_mcp/assets/logo_full.png
+.cursor/
+.claude/

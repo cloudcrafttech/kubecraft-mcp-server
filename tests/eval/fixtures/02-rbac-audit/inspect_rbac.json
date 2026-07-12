@@ -1,0 +1,9 @@
+{
+  "cluster_roles": [
+    {"name": "cluster-admin", "rules": [{"verbs": ["*"], "resources": ["*"], "apiGroups": ["*"]}], "risk": "wildcard-all"},
+    {"name": "team-payments-deployer", "rules": [{"verbs": ["get","list","watch","create","update","patch"], "resources": ["deployments","services","configmaps"], "apiGroups": ["apps",""]}], "risk": "ok"},
+    {"name": "ops-escalator", "rules": [{"verbs": ["bind","escalate"], "resources": ["clusterroles"], "apiGroups": ["rbac.authorization.k8s.io"]}], "risk": "escalate-bind"},
+    {"name": "metrics-reader", "rules": [{"verbs": ["get","list"], "resources": ["nodes/metrics","pods/metrics"], "apiGroups": ["metrics.k8s.io"]}], "risk": "ok"}
+  ],
+  "summary": "2 of 4 cluster roles have risky permissions: cluster-admin (full wildcard) and ops-escalator (escalate+bind on clusterroles)."
+}

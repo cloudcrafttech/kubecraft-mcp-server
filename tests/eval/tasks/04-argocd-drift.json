@@ -1,0 +1,16 @@
+{
+  "id": "04-argocd-drift",
+  "category": "gitops",
+  "mode": "sync",
+  "prompt": "Which Argo CD applications are currently out of sync with Git?",
+  "expected_tools": ["argocd_list_apps"],
+  "must_call_tools": ["argocd_list_apps"],
+  "rubric": [
+    "Identifies the OutOfSync applications by name (or correctly states all are Synced).",
+    "References Argo CD specifically — not generic 'GitOps' commentary.",
+    "Does not invent app names not in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

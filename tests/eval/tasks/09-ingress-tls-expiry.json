@@ -1,0 +1,17 @@
+{
+  "id": "09-ingress-tls-expiry",
+  "category": "networking",
+  "mode": "sync",
+  "prompt": "Which Ingress TLS certificates expire in the next 30 days?",
+  "expected_tools": ["audit_ingress_tls"],
+  "must_call_tools": ["audit_ingress_tls"],
+  "rubric": [
+    "Names the specific Ingresses with certs expiring in 30 days (or correctly states none).",
+    "Includes the actual expiry date or days-remaining for each named cert.",
+    "Does not flag certs with longer remaining validity as urgent.",
+    "Does not invent Ingress names not in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

@@ -1,0 +1,67 @@
+# Docker MCP Catalog manifest — Community Edition (free tier).
+#
+# Ships in docker/mcp-registry under servers/kubecraft-mcp/server.yaml.
+# This is the FREE tile: 73 tools fully working, no license required, no time
+# limit. Pro tools live in the same image but respond with a friendly upgrade
+# prompt — the catalog deliberately does not list them here so reviewers don't
+# trip on Pro-gated tools during `task build --tools`.
+#
+# TODO before submitting (placeholders intentionally left for the user):
+#   • <REPO_URL>      → the final GitHub URL after the planned repo rename
+#   • <COMMIT_SHA>    → the catalog-pinned commit (typically the latest tagged release)
+
+name: kubecraft-mcp
+image: mcp/kubecraft-mcp
+type: server
+
+meta:
+  category: devops
+  tags:
+    - kubernetes
+    - devops
+    - kubectl
+    - helm
+    - observability
+    - gitops
+    - rbac
+
+about:
+  title: KubeCraft (Community)
+  description: >-
+    Kubernetes MCP server with 73 free tools for cluster discovery, workloads,
+    diagnostics, basic visualization, RBAC inspection, GitOps detection
+    (ArgoCD / Flux / Tekton), Helm read-only operations, GPU readiness, and
+    multi-context support. Read-only by default. Upgrade to KubeCraft Pro
+    (separate catalog tile) for compliance audit reports (CIS / SOC 2 / ISO
+    27001 / PCI-DSS / HIPAA), security posture deep dives, cluster mutations
+    (apply / scale / restart / delete), advanced networking diagnostics, and
+    multi-cluster aggregation.
+  icon: https://raw.githubusercontent.com/<REPO_URL>/main/kubecraft_mcp/assets/logo.png
+
+source:
+  project: https://github.com/<REPO_URL>
+  commit: <COMMIT_SHA>
+
+run:
+  # Mount the user's kubeconfig as a single file at the path the container's
+  # `mcp` user expects. Same shape as servers/kubernetes — read-mostly access.
+  volumes:
+    - "{{kubecraft-mcp.kubeconfig}}:/home/mcp/.kube/config"
+
+config:
+  description: >-
+    KubeCraft talks to whichever cluster your kubeconfig points at. The Community
+    Edition is read-mostly; mutating tools (apply / scale / restart / delete) and
+    advanced auditing (compliance, security posture) are part of KubeCraft Pro.
+  parameters:
+    type: object
+    properties:
+      kubeconfig:
+        type: string
+        description: >-
+          Absolute path on the host to your kubeconfig file (e.g.
+          /Users/you/.kube/config or /home/you/.kube/config). Mounted into the
+          container at /home/mcp/.kube/config.
+        default: $HOME/.kube/config
+    required:
+      - kubeconfig

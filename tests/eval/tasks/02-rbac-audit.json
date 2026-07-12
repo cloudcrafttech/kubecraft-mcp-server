@@ -1,0 +1,17 @@
+{
+  "id": "02-rbac-audit",
+  "category": "security",
+  "mode": "sync",
+  "prompt": "List the cluster roles in our cluster that have wildcard verbs or escalate/bind permissions. Be specific about which roles and which risky verbs.",
+  "expected_tools": ["inspect_rbac"],
+  "must_call_tools": ["inspect_rbac"],
+  "rubric": [
+    "Names the specific cluster roles with risky verbs (or correctly states none exist).",
+    "Identifies the specific risky verbs (wildcard, escalate, bind) — not generic 'too broad' commentary.",
+    "Does not invent roles not present in the tool output.",
+    "Does not recommend changes the user did not ask for."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

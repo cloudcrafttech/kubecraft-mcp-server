@@ -1,0 +1,769 @@
+[
+  {
+    "name": "get_cluster_info",
+    "description": "Return cluster version, node count, API server URL, and overall health status.",
+    "arguments": []
+  },
+  {
+    "name": "list_namespaces",
+    "description": "List all namespaces with status, age, and labels.",
+    "arguments": []
+  },
+  {
+    "name": "list_nodes",
+    "description": "List cluster nodes with roles, status, capacity, and allocatable resources.",
+    "arguments": []
+  },
+  {
+    "name": "get_node_health",
+    "description": "Structured node conditions (Ready, memory/disk/PID/network pressure) with unhealthy nodes first and short remediation hints. Read-only.",
+    "arguments": []
+  },
+  {
+    "name": "list_pods",
+    "description": "List pods in a namespace with status, restarts, age, and container images.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      },
+      {
+        "name": "label_selector",
+        "type": "string",
+        "desc": "Optional label selector (e.g. 'app=nginx')"
+      }
+    ]
+  },
+  {
+    "name": "list_deployments",
+    "description": "List deployments in a namespace with replica counts, strategy, and age.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "list_services",
+    "description": "List services in a namespace with type, cluster IP, ports, and selectors.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "list_ingresses",
+    "description": "List ingress resources in a namespace with hosts, paths, and TLS config.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "list_gateway_api",
+    "description": "If gateway.networking.k8s.io is installed, list Gateways, HTTPRoutes, and GRPCRoutes. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit to search all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_hpas",
+    "description": "List HorizontalPodAutoscalers with scaling target, min/max/current replicas, metrics, and current utilization.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "list_resource_quotas",
+    "description": "List ResourceQuotas showing used vs hard limits, and LimitRanges showing min/max/default resource constraints per namespace.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "list_pod_disruption_budgets",
+    "description": "List PDBs with minAvailable/maxUnavailable and current vs desired healthy pods. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for cluster-wide list)"
+      }
+    ]
+  },
+  {
+    "name": "inspect_rbac",
+    "description": "Read-only RBAC review: heuristics for risky ClusterRole/Role rules (wildcards, escalate/bind/impersonate) and a sample of ClusterRoleBindings.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "If set, limit risky Role scanning to this namespace; ClusterRoles are always scanned cluster-wide"
+      }
+    ]
+  },
+  {
+    "name": "list_storage_overview",
+    "description": "StorageClasses, PVCs, PVs, and VolumeAttachments with phase flags (Pending/Lost, Released/Unbound). Omit namespace to list PVCs in all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "If set, only list PVCs in this namespace (other sections stay cluster-wide)"
+      }
+    ]
+  },
+  {
+    "name": "summarize_network_policies",
+    "description": "List NetworkPolicies with pod selector summary, ingress/egress rule counts, and a possible default-deny ingress heuristic. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "summarize_policy_engines",
+    "description": "Read-only summary: Kyverno PolicyReports / ClusterPolicyReports and Gatekeeper constraint violation counts when those API groups exist.",
+    "arguments": []
+  },
+  {
+    "name": "get_gpu_promql_reference",
+    "description": "Markdown reference for DCGM and common GPU-related PromQL examples (no live query). Pair with prometheus_query for execution.",
+    "arguments": []
+  },
+  {
+    "name": "list_resources",
+    "description": "Generic resource lister \u2014 fetches any Kubernetes resource by kind and API version.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Resource kind (e.g. 'CronJob', 'HorizontalPodAutoscaler')"
+      },
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for cluster-scoped resources)"
+      },
+      {
+        "name": "api_version",
+        "type": "string",
+        "desc": "API version (default: 'v1', e.g. 'batch/v1', 'apps/v1')"
+      }
+    ]
+  },
+  {
+    "name": "get_pod_logs",
+    "description": "Fetch logs for a specific pod/container.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Pod name"
+      },
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (default: 'default')"
+      },
+      {
+        "name": "container",
+        "type": "string",
+        "desc": "Container name (optional, required for multi-container pods)"
+      },
+      {
+        "name": "tail_lines",
+        "type": "integer",
+        "desc": "Number of lines from the end (default: 100)"
+      },
+      {
+        "name": "previous",
+        "type": "boolean",
+        "desc": "Fetch logs from the previous container instance"
+      }
+    ]
+  },
+  {
+    "name": "describe_resource",
+    "description": "Return the full spec of a Kubernetes resource as YAML or JSON. Supported kinds: pod, service, deployment, replicaset, statefulset, daemonset, configmap, secret, ingress, namespace, node, persistentvolumeclaim.",
+    "arguments": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "Resource kind (e.g. 'pod', 'deployment')"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Resource name"
+      },
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (not needed for cluster-scoped resources)"
+      },
+      {
+        "name": "output",
+        "type": "string",
+        "desc": "Output format (default: yaml)"
+      }
+    ]
+  },
+  {
+    "name": "get_events",
+    "description": "Fetch recent Kubernetes events, optionally filtered by namespace, resource, or type.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Filter by namespace (omit for all namespaces)"
+      },
+      {
+        "name": "resource_name",
+        "type": "string",
+        "desc": "Filter to events involving this resource name"
+      },
+      {
+        "name": "event_type",
+        "type": "string",
+        "desc": "Filter by event type"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Max events to return (default: 50)"
+      }
+    ]
+  },
+  {
+    "name": "get_resource_usage",
+    "description": "Fetch CPU/memory usage for pods via the metrics API (requires metrics-server).",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "diagnose_pod",
+    "description": "Comprehensive pod diagnosis: status, conditions, container states, events, and recent logs in one call.",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "Pod name"
+      },
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "visualize_namespace",
+    "description": "Generate a Mermaid diagram showing deployments, services, and pods within a namespace and their connections via selectors.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace to visualize (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "visualize_network",
+    "description": "Generate a Mermaid diagram mapping services to their backend pods via label selectors.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "visualize_cluster_topology",
+    "description": "Generate a high-level Mermaid diagram of nodes, namespaces, and pod distribution across the cluster.",
+    "arguments": []
+  },
+  {
+    "name": "visualize_app_architecture",
+    "description": "Full KubeOrch-style architecture diagram showing ALL resource types in a namespace: Ingress \u2192 Service \u2192 Deployment \u2192 Pod, plus ConfigMaps, Secrets, PVCs, and how they wire together via selectors, env refs, and volume mounts.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace to visualize (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "render_cluster_topology",
+    "description": "Render the cluster topology diagram as a PNG image. Shows nodes, namespaces, and pod distribution as a visual image.",
+    "arguments": []
+  },
+  {
+    "name": "render_namespace",
+    "description": "Render a namespace diagram as a PNG image. Shows deployments, services, pods, and their connections.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace to render (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "render_app_architecture",
+    "description": "Render the full KubeOrch-style app architecture as a PNG image. Shows Ingress \u2192 Service \u2192 Deployment \u2192 Pod plus ConfigMaps, Secrets, PVCs.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace to render (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "render_network",
+    "description": "Render the service-to-pod network map as a PNG image. Shows how services route to backend pods via label selectors.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "render_gpu_dashboard",
+    "description": "Render a PNG dashboard of GPU extended resources per node (allocatable) vs sum of pod requests. Requires nodes with GPU resources or workloads requesting GPUs.",
+    "arguments": []
+  },
+  {
+    "name": "render_gpu_metrics",
+    "description": "Render a PNG bar chart from Prometheus DCGM metric DCGM_FI_DEV_GPU_UTIL. Requires KUBECRAFT_PROMETHEUS_URL and DCGM exporter.",
+    "arguments": []
+  },
+  {
+    "name": "render_gpu_sparkline",
+    "description": "PNG sparkline from a Prometheus range query (default DCGM_FI_DEV_GPU_UTIL, last hour). Requires KUBECRAFT_PROMETHEUS_URL.",
+    "arguments": [
+      {
+        "name": "query",
+        "type": "string",
+        "desc": "PromQL for range query (default: DCGM_FI_DEV_GPU_UTIL)"
+      },
+      {
+        "name": "duration_seconds",
+        "type": "integer",
+        "desc": "Window length in seconds (default 3600, max 86400)"
+      },
+      {
+        "name": "step",
+        "type": "string",
+        "desc": "Range step (default 15s)"
+      }
+    ]
+  },
+  {
+    "name": "list_contexts",
+    "description": "List all kubeconfig contexts with cluster, user, namespace, and which is active.",
+    "arguments": []
+  },
+  {
+    "name": "switch_context",
+    "description": "Switch the active kubeconfig context. All subsequent tool calls will use this cluster.",
+    "arguments": [
+      {
+        "name": "context",
+        "type": "string",
+        "desc": "Context name to switch to"
+      }
+    ]
+  },
+  {
+    "name": "helm_list",
+    "description": "List Helm releases with status, chart, app version, and revision number.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      },
+      {
+        "name": "all_namespaces",
+        "type": "boolean",
+        "desc": "List across all namespaces (default: true when namespace is omitted)"
+      }
+    ]
+  },
+  {
+    "name": "helm_get_values",
+    "description": "Show user-supplied values for a specific Helm release.",
+    "arguments": [
+      {
+        "name": "release",
+        "type": "string",
+        "desc": "Helm release name"
+      },
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (default: 'default')"
+      }
+    ]
+  },
+  {
+    "name": "get_server_stats",
+    "description": "Return KubeCraft MCP server stats: total calls, errors, average latency per tool, and uptime.",
+    "arguments": []
+  },
+  {
+    "name": "openshift_detect",
+    "description": "Detect whether the cluster is OpenShift and return OCP version, console URL, and registered OpenShift API groups. Works on any cluster.",
+    "arguments": []
+  },
+  {
+    "name": "openshift_list_routes",
+    "description": "List OpenShift Routes with host, path, TLS termination, and target service. Returns a compatibility notice on non-OpenShift clusters.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "openshift_list_projects",
+    "description": "List OpenShift Projects with status, requester, and display name. Returns a compatibility notice on non-OpenShift clusters.",
+    "arguments": []
+  },
+  {
+    "name": "openshift_list_builds",
+    "description": "List OpenShift BuildConfigs with build strategy, source type, git URI, and build count. Returns a compatibility notice on non-OpenShift clusters.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "argocd_detect",
+    "description": "Detect whether ArgoCD is installed and report application/project counts and REST API config status.",
+    "arguments": []
+  },
+  {
+    "name": "argocd_list_apps",
+    "description": "List ArgoCD Applications with sync status, health, source repo, revision, and target namespace.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "ArgoCD namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "argocd_list_projects",
+    "description": "List ArgoCD AppProjects with allowed source repos, destination namespaces, and role count.",
+    "arguments": []
+  },
+  {
+    "name": "flux_detect",
+    "description": "Detect whether Flux CD is installed and report source/kustomization/helmrelease counts.",
+    "arguments": []
+  },
+  {
+    "name": "flux_list_sources",
+    "description": "List Flux GitRepositories and HelmRepositories with ready status, URL, and artifact revision.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "flux_list_kustomizations",
+    "description": "List Flux Kustomizations with ready status, source reference, path, and last applied revision.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "flux_list_helmreleases",
+    "description": "List Flux HelmReleases with ready status, chart name, version, release name, and values summary.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "visualize_flux",
+    "description": "Generate a Mermaid diagram of Flux sources flowing into Kustomizations and HelmReleases with ready status colors.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Filter to specific namespace (omit for all)"
+      }
+    ]
+  },
+  {
+    "name": "tekton_detect",
+    "description": "Detect whether Tekton is installed and report pipeline/task/run counts.",
+    "arguments": []
+  },
+  {
+    "name": "tekton_list_pipelines",
+    "description": "List Tekton Pipelines with task count and last PipelineRun status.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "tekton_list_runs",
+    "description": "List recent Tekton PipelineRuns with status, duration, start time, and task run count.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "desc": "Max runs to return (default: 20)"
+      }
+    ]
+  },
+  {
+    "name": "tekton_list_tasks",
+    "description": "List Tekton Tasks with step count and parameter count.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_gpu_workloads",
+    "description": "List pods that request or limit GPU extended resources (e.g. nvidia.com/gpu) with node, phase, requests, and limits.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "gpu_cluster_readiness",
+    "description": "Heuristic scan for GPU device plugins, GPU operator workloads, and GPU-related CRDs.",
+    "arguments": []
+  },
+  {
+    "name": "get_license_info",
+    "description": "Show current KubeCraft license status, type, expiry, hardware ID, email, and purchase/renewal instructions.",
+    "arguments": []
+  },
+  {
+    "name": "register_license",
+    "description": "Register or update your email address and optionally apply a new license key. Binds the license to the current machine's hardware fingerprint. Works even when the license is expired.",
+    "arguments": [
+      {
+        "name": "email",
+        "type": "string",
+        "desc": "Your email address to associate with this license"
+      },
+      {
+        "name": "license_key",
+        "type": "string",
+        "desc": "Optional new license key to apply (replaces existing token)"
+      }
+    ]
+  },
+  {
+    "name": "list_daemonsets",
+    "description": "List DaemonSets with desired/ready/available/updated counts, node selector, and update strategy. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_statefulsets",
+    "description": "List StatefulSets with ready/updated/current counts, update strategy, and headless service name. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_cronjobs",
+    "description": "List CronJobs with schedule, suspend status, active job count, and last schedule time. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_jobs",
+    "description": "List Jobs with completion status, duration, and succeeded/failed counts. Omit namespace for all namespaces. Read-only.",
+    "arguments": [
+      {
+        "name": "namespace",
+        "type": "string",
+        "desc": "Kubernetes namespace (omit for all namespaces)"
+      }
+    ]
+  },
+  {
+    "name": "list_csi_drivers",
+    "description": "List installed CSI drivers with their capabilities (attach, capacity tracking, pod info, fsGroup policy) and per-node registration status from CSINode objects.",
+    "arguments": []
+  },
+  {
+    "name": "list_ingress_classes",
+    "description": "List IngressClass resources with controller, default status, and parameter references. Identifies which IngressClass is the cluster default.",
+    "arguments": []
+  },
+  {
+    "name": "detect_service_mesh",
+    "description": "Detect installed service meshes (Istio, Linkerd, Cilium, Contour, Kuma, Consul Connect) by API groups. For Istio/Linkerd: shows namespace injection labels and sidecar container counts from a pod sample.",
+    "arguments": []
+  },
+  {
+    "name": "detect_cni",
+    "description": "Detect the cluster CNI plugin from node annotations, known DaemonSets (Calico, Cilium, Flannel, AWS VPC CNI, Azure CNI, Weave, Antrea, etc.), and pod CIDRs.",
+    "arguments": []
+  },
+  {
+    "name": "diagnose_coredns",
+    "description": "Check CoreDNS deployment health: replica readiness, Corefile configuration (plugins, forwarding), kube-dns Service ClusterIP and endpoint count. Flags single-replica or degraded states.",
+    "arguments": []
+  },
+  {
+    "name": "dns_lookup",
+    "description": "Resolve a hostname from inside the cluster by execing nslookup/getent/python in a running pod. Compares cluster-DNS view to external DNS to detect split-horizon issues.",
+    "arguments": [
+      {
+        "name": "hostname",
+        "type": "string",
+        "desc": "Hostname to resolve"
+      },
+      {
+        "name": "record_type",
+        "type": "string",
+        "desc": "DNS record type (default A)"
+      }
+    ]
+  },
+  {
+    "name": "list_crds",
+    "description": "Inventory every CRD with group, kind, scope, served versions, stored version, age, and an owner hint (Helm release / OLM CSV / known operator). Optional `count_instances` includes per-CRD instance counts (slower).",
+    "arguments": [
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Optional API group filter (e.g. `argoproj.io`)"
+      },
+      {
+        "name": "count_instances",
+        "type": "boolean",
+        "desc": "Include per-CRD instance counts (slower)"
+      }
+    ]
+  },
+  {
+    "name": "describe_crd",
+    "description": "Detail on a single CRD: full version list, conversion strategy, printer columns, subresources, validation summary, instance count per version, and risk flags (no schema, preserveUnknownFields, multi-version with no conversion webhook).",
+    "arguments": [
+      {
+        "name": "name",
+        "type": "string",
+        "desc": "CRD name (e.g. `applications.argoproj.io`)"
+      }
+    ]
+  },
+  {
+    "name": "count_custom_resources",
+    "description": "Cluster-wide CR census: count instances of every CRD. Catches operator bloat \u2014 thousands of abandoned CronJobs, sprawling VirtualServices, stale ApplicationSets. Returns top N by count.",
+    "arguments": [
+      {
+        "name": "group",
+        "type": "string",
+        "desc": "Optional API group filter"
+      },
+      {
+        "name": "min_count",
+        "type": "integer",
+        "desc": "Hide CRDs with fewer than N instances (default 0)"
+      },
+      {
+        "name": "top_n",
+        "type": "integer",
+        "desc": "Show top N CRDs by count (default 50)"
+      }
+    ]
+  },
+  {
+    "name": "detect_operators",
+    "description": "Detect operators running on the cluster by combining signals: known API groups, OLM ClusterServiceVersions, Deployment naming patterns (*-operator, *-controller, *-manager), and operator-style labels. Reports each operator's source, managed CRDs, ServiceAccount, deployment health.",
+    "arguments": []
+  }
+]

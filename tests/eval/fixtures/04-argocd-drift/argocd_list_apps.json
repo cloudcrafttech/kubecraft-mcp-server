@@ -1,0 +1,10 @@
+{
+  "applications": [
+    {"name": "checkout-api",       "namespace": "argocd", "sync_status": "Synced",    "health": "Healthy",   "last_sync": "2026-05-08T03:14:00Z"},
+    {"name": "search-indexer",     "namespace": "argocd", "sync_status": "OutOfSync", "health": "Degraded",  "last_sync": "2026-05-06T11:02:00Z", "drift": ["Deployment/search-indexer: image tag drift v1.42 → v1.41"]},
+    {"name": "payments-worker",    "namespace": "argocd", "sync_status": "Synced",    "health": "Healthy",   "last_sync": "2026-05-08T07:55:00Z"},
+    {"name": "platform-monitoring","namespace": "argocd", "sync_status": "OutOfSync", "health": "Healthy",   "last_sync": "2026-05-07T19:21:00Z", "drift": ["ConfigMap/grafana-dashboards: 2 keys differ"]},
+    {"name": "ml-training",        "namespace": "argocd", "sync_status": "Synced",    "health": "Progressing","last_sync": "2026-05-08T10:00:00Z"}
+  ],
+  "summary": "2 of 5 applications are OutOfSync: search-indexer (image tag drift) and platform-monitoring (configmap drift)."
+}

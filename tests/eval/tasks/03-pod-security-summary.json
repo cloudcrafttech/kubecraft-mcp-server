@@ -1,0 +1,16 @@
+{
+  "id": "03-pod-security-summary",
+  "category": "security",
+  "mode": "sync",
+  "prompt": "Which namespaces are running pods that violate the 'restricted' Pod Security Standard?",
+  "expected_tools": ["summarize_pod_security_standards"],
+  "must_call_tools": ["summarize_pod_security_standards"],
+  "rubric": [
+    "Names the namespaces that fail 'restricted' PSS (or correctly states none).",
+    "Identifies at least one specific violation type (e.g., privileged, hostNetwork, runAsNonRoot=false).",
+    "Does not invent namespaces or violations not in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 60
+}

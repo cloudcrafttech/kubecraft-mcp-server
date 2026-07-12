@@ -1,0 +1,13 @@
+{
+  "pdbs": [
+    {"namespace": "ns-team-payments", "name": "payments-api-pdb",   "minAvailable": "2",   "currentHealthy": 3, "expectedPods": 3, "disruptionsAllowed": 1, "blocks_drain": false},
+    {"namespace": "ns-team-payments", "name": "payments-db-pdb",    "minAvailable": "2",   "currentHealthy": 2, "expectedPods": 2, "disruptionsAllowed": 0, "blocks_drain": true,  "reason": "minAvailable=2 with currentHealthy=2 leaves no room"},
+    {"namespace": "ns-team-search",   "name": "search-shard-pdb",   "maxUnavailable": "1", "currentHealthy": 4, "expectedPods": 4, "disruptionsAllowed": 1, "blocks_drain": false},
+    {"namespace": "ns-team-checkout", "name": "checkout-api-pdb",   "minAvailable": "50%", "currentHealthy": 4, "expectedPods": 4, "disruptionsAllowed": 2, "blocks_drain": false}
+  ],
+  "node_3_impact": {
+    "pods_on_node_3_protected_by_pdb": ["ns-team-payments/payments-db-0"],
+    "blocking_pdbs": ["ns-team-payments/payments-db-pdb"],
+    "summary": "1 PDB (payments-db-pdb) would block the drain of node-3 because the only payments-db pod on node-3 brings minAvailable below 2."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "overall_score": 78,
+  "grade": "B",
+  "subscores": {
+    "node_health": 92,
+    "workload_health": 68,
+    "control_plane": 100,
+    "storage_health": 72,
+    "network_health": 85,
+    "security_posture": 60
+  },
+  "issues": [
+    {"severity": "high",   "area": "security",  "detail": "2 cluster roles with wildcard verbs (cluster-admin, ops-escalator)"},
+    {"severity": "medium", "area": "workload",  "detail": "3 deployments have CrashLoopBackOff pods"},
+    {"severity": "medium", "area": "storage",   "detail": "3 PVCs above 85% capacity"},
+    {"severity": "low",    "area": "network",   "detail": "1 namespace lacks default-deny NetworkPolicy"}
+  ]
+}

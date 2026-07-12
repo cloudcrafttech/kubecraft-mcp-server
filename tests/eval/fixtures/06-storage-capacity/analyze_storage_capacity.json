@@ -1,0 +1,10 @@
+{
+  "pvcs": [
+    {"namespace": "ns-team-payments", "name": "payments-db-data-0",      "capacity_gi": 100, "used_gi": 92,  "pct_used": 92, "storage_class": "fast-ssd", "status": "Bound"},
+    {"namespace": "ns-team-search",   "name": "search-index-shard-0",    "capacity_gi": 500, "used_gi": 460, "pct_used": 92, "storage_class": "fast-ssd", "status": "Bound"},
+    {"namespace": "ns-team-search",   "name": "search-index-shard-1",    "capacity_gi": 500, "used_gi": 320, "pct_used": 64, "storage_class": "fast-ssd", "status": "Bound"},
+    {"namespace": "ns-team-checkout", "name": "checkout-postgres-data-0","capacity_gi": 50,  "used_gi": 28,  "pct_used": 56, "storage_class": "standard", "status": "Bound"},
+    {"namespace": "ns-platform-monitoring", "name": "prometheus-data-0", "capacity_gi": 200, "used_gi": 178, "pct_used": 89, "storage_class": "fast-ssd", "status": "Bound"}
+  ],
+  "summary": "3 PVCs over 85%: payments-db-data-0 (92%), search-index-shard-0 (92%), prometheus-data-0 (89%)."
+}

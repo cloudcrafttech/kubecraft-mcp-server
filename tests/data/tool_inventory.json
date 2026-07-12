@@ -1,0 +1,294 @@
+{
+  "argocd_detect": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "argocd_list_apps": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "argocd_list_projects": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "count_custom_resources": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "describe_crd": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "describe_resource": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "detect_cni": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "detect_operators": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "detect_service_mesh": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "diagnose_coredns": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "diagnose_pod": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "dns_lookup": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "flux_detect": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "flux_list_helmreleases": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "flux_list_kustomizations": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "flux_list_sources": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_cluster_info": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_events": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_gpu_promql_reference": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_license_info": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_node_health": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_pod_logs": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_resource_usage": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "get_server_stats": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "gpu_cluster_readiness": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "helm_get_values": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "helm_list": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "inspect_rbac": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_contexts": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_crds": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_cronjobs": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_csi_drivers": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_daemonsets": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_deployments": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_gateway_api": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_gpu_workloads": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_hpas": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_ingress_classes": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_ingresses": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_jobs": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_namespaces": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_nodes": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_pod_disruption_budgets": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_pods": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_resource_quotas": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_resources": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_services": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_statefulsets": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "list_storage_overview": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "openshift_detect": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "openshift_list_builds": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "openshift_list_projects": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "openshift_list_routes": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "register_license": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "render_app_architecture": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_cluster_topology": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_gpu_dashboard": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_gpu_metrics": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_gpu_sparkline": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_namespace": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "render_network": {
+    "tier": "free",
+    "kind": "image"
+  },
+  "summarize_network_policies": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "summarize_policy_engines": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "switch_context": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "tekton_detect": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "tekton_list_pipelines": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "tekton_list_runs": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "tekton_list_tasks": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "visualize_app_architecture": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "visualize_cluster_topology": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "visualize_flux": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "visualize_namespace": {
+    "tier": "free",
+    "kind": "text"
+  },
+  "visualize_network": {
+    "tier": "free",
+    "kind": "text"
+  }
+}

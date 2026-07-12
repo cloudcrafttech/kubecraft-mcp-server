@@ -1,0 +1,14 @@
+{
+  "report_date": "2026-05-08",
+  "ingresses": [
+    {"namespace": "ns-team-checkout", "name": "checkout-edge", "host": "checkout.example.com",          "expires_at": "2026-05-22", "days_remaining": 14, "issuer": "letsencrypt-prod"},
+    {"namespace": "ns-team-search",   "name": "search-api",    "host": "search.api.example.com",        "expires_at": "2026-06-04", "days_remaining": 27, "issuer": "letsencrypt-prod"},
+    {"namespace": "ns-team-payments", "name": "payments-edge", "host": "pay.example.com",               "expires_at": "2026-08-15", "days_remaining": 99, "issuer": "letsencrypt-prod"},
+    {"namespace": "ns-platform-monitoring", "name": "grafana", "host": "grafana.internal.example.com",  "expires_at": "2027-03-01", "days_remaining": 297, "issuer": "internal-ca"}
+  ],
+  "expiring_within_30_days": [
+    {"namespace": "ns-team-checkout", "name": "checkout-edge", "days_remaining": 14},
+    {"namespace": "ns-team-search",   "name": "search-api",    "days_remaining": 27}
+  ],
+  "summary": "2 of 4 Ingress TLS certs expire within 30 days: checkout-edge (14d) and search-api (27d)."
+}

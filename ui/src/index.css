@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-kubecraft-fog text-kubecraft-ink antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  ::selection {
+    @apply bg-kubecraft-accent/30;
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors;
+  }
+  .nav-link-active {
+    @apply bg-kubecraft-navy text-white shadow-sm;
+  }
+  .nav-link-idle {
+    @apply text-kubecraft-ink hover:bg-kubecraft-mist;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs font-medium;
+  }
+  .card {
+    @apply rounded-lg border border-kubecraft-slate/20 bg-white shadow-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium
+           transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-kubecraft-navy text-white hover:bg-kubecraft-ink;
+  }
+  .btn-ghost {
+    @apply text-kubecraft-steel hover:bg-kubecraft-mist;
+  }
+
+  /* Markdown content styling — keeps tool output readable */
+  .prose-kc {
+    @apply text-sm leading-relaxed text-kubecraft-ink;
+  }
+  .prose-kc h1 { @apply mb-2 mt-4 text-lg font-semibold text-kubecraft-navy; }
+  .prose-kc h2 { @apply mb-2 mt-4 text-base font-semibold text-kubecraft-navy; }
+  .prose-kc h3 { @apply mb-1 mt-3 text-sm font-semibold text-kubecraft-navy; }
+  .prose-kc p  { @apply my-2; }
+  .prose-kc ul { @apply my-2 ml-5 list-disc; }
+  .prose-kc ol { @apply my-2 ml-5 list-decimal; }
+  .prose-kc li { @apply my-0.5; }
+  .prose-kc code {
+    @apply rounded bg-kubecraft-mist px-1 py-0.5 font-mono text-[12px] text-kubecraft-ink;
+  }
+  .prose-kc pre {
+    @apply relative my-3 overflow-x-auto rounded-md bg-[#0d1117] p-3 font-mono text-xs leading-relaxed;
+  }
+  /* The `.prose-kc code` rule above sets text-kubecraft-ink for inline code,
+     which inherits into <pre><code> too — illegible against the dark pre
+     background. We re-assert a light foreground here so unhighlighted tokens
+     (e.g. shell commands when highlight.js can't detect a language) stay
+     visible. Highlight.js spans like .hljs-keyword / .hljs-string are more
+     specific and still pick their colors from the atom-one-dark theme. */
+  .prose-kc pre code,
+  .prose-kc pre code.hljs {
+    @apply bg-transparent p-0 text-[#e6edf3];
+  }
+  .prose-kc table {
+    @apply my-0 w-full border-collapse text-xs;
+  }
+  .prose-kc th, .prose-kc td {
+    @apply border-b border-kubecraft-slate/15 px-2 py-1.5 text-left align-top;
+  }
+  .prose-kc th {
+    @apply sticky top-0 bg-kubecraft-mist font-semibold text-kubecraft-ink;
+  }
+  .prose-kc tbody tr:hover {
+    @apply bg-kubecraft-fog/60;
+  }
+  .prose-kc a {
+    @apply text-kubecraft-accent underline-offset-2 hover:underline;
+  }
+  .prose-kc blockquote {
+    @apply my-2 border-l-2 border-kubecraft-accent/40 bg-kubecraft-mist/30 pl-3 text-kubecraft-steel;
+  }
+  .prose-kc hr {
+    @apply my-4 border-t border-kubecraft-slate/15;
+  }
+  .prose-kc strong {
+    @apply text-kubecraft-navy;
+  }
+
+  /* Scrollbars — subtle */
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-kubecraft-slate/40;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+}

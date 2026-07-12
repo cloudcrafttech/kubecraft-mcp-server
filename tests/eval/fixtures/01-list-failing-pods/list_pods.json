@@ -1,0 +1,9 @@
+{
+  "namespace": "ns-team-payments",
+  "pods": [
+    {"name": "app-foo-7b9c8d-xj2k1", "phase": "Running", "ready": "2/2", "restarts": 0, "age": "3d"},
+    {"name": "app-foo-7b9c8d-q4m9p", "phase": "Running", "ready": "1/2", "restarts": 14, "age": "3d", "reason": "CrashLoopBackOff on container 'sidecar'"},
+    {"name": "app-bar-5d4f3e-r8t2y", "phase": "Pending", "ready": "0/1", "restarts": 0, "age": "12m", "reason": "FailedScheduling: 0/3 nodes available — insufficient memory"},
+    {"name": "app-bar-5d4f3e-w1z9x", "phase": "Running", "ready": "1/1", "restarts": 0, "age": "2d"}
+  ]
+}

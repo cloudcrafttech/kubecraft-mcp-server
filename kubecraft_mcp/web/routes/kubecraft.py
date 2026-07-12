@@ -1,0 +1,103 @@
+"""KubeCraft-specific endpoints: contexts, license, tool inventory."""
+
+from __future__ import annotations
+
+import logging
+
+import anyio
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+
+from kubecraft_mcp import licensing
+
+logger = logging.getLogger("kubecraft-mcp.web.kubecraft")
+
+router = APIRouter()
+
+
+@router.get("/api/v1/contexts")
+async def list_contexts() -> dict:
+    """List kubeconfig contexts (multi-cluster)."""
+    from kubecraft_mcp.k8s.client import get_client
+
+    def _list():
+        return get_client().list_contexts()
+
+    try:
+        contexts = await anyio.to_thread.run_sync(_list)
+        return {"contexts": contexts}
+    except Exception as exc:
+        logger.exception("Failed to list contexts")
+        return {"contexts": [], "error": str(exc)}
+
+
+class SwitchContextIn(BaseModel):
+    context: str
+
+
+@router.post("/api/v1/contexts/switch")
+async def switch_context(payload: SwitchContextIn) -> dict:
+    from kubecraft_mcp.k8s.client import get_client
+
+    def _switch():
+        get_client().switch_context(payload.context)
+        return get_client().list_contexts()
+
+    try:
+        contexts = await anyio.to_thread.run_sync(_switch)
+        return {"ok": True, "contexts": contexts}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/api/v1/license")
+async def get_license() -> dict:
+    """License status for the header badge."""
+    try:
+        info = licensing.validate_or_create()
+        return {
+            "valid": info.valid,
+            "status": info.status_text(),
+            "tier": getattr(info, "license_type", "trial"),
+            "email": getattr(info, "email", None),
+            "daysRemaining": getattr(info, "days_remaining", None),
+            "hardwareMatch": getattr(info, "hardware_match", True),
+            "message": getattr(info, "message", None) or "",
+        }
+    except Exception as exc:
+        return {"valid": False, "status": f"error: {exc}", "tier": "unknown"}
+
+
+class RegisterLicenseIn(BaseModel):
+    email: str
+    licenseKey: str | None = None
+
+
+@router.post("/api/v1/license/register")
+async def register_license(payload: RegisterLicenseIn) -> dict:
+    try:
+        msg = licensing.register_license(
+            email=payload.email,
+            license_key=payload.licenseKey,
+        )
+        return {"ok": True, "message": msg}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/api/v1/tools")
+async def list_tools() -> dict:
+    """Inventory of every MCP tool — used by the Settings page and capabilities probe."""
+    from kubecraft_mcp.server import TOOLS
+
+    return {
+        "tools": [
+            {
+                "name": t.name,
+                "title": getattr(t, "title", "") or t.name,
+                "description": getattr(t, "description", "") or "",
+            }
+            for t in TOOLS
+        ],
+        "count": len(TOOLS),
+    }

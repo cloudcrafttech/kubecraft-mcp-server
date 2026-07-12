@@ -1,0 +1,9 @@
+{
+  "namespaces": [
+    {"namespace": "ns-team-payments", "pss_level": "restricted", "violations": []},
+    {"namespace": "ns-team-search", "pss_level": "restricted", "violations": [{"pod": "search-indexer-7b9c8d", "reason": "runAsNonRoot=false"}, {"pod": "search-shard-replica-0", "reason": "allowPrivilegeEscalation=true"}]},
+    {"namespace": "ns-platform-monitoring", "pss_level": "baseline", "violations": [{"pod": "node-exporter-x7q2k", "reason": "hostNetwork=true (allowed under baseline; would fail restricted)"}]},
+    {"namespace": "ns-team-checkout", "pss_level": "restricted", "violations": []}
+  ],
+  "summary": "1 namespace fails 'restricted' PSS (ns-team-search); 1 namespace runs at baseline only (ns-platform-monitoring)."
+}

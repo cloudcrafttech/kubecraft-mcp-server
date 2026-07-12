@@ -1,0 +1,9 @@
+{
+  "nodes": [
+    {"name": "node-1", "ready": true,  "conditions": {"MemoryPressure": false, "DiskPressure": false, "PIDPressure": false, "NetworkUnavailable": false}, "schedulable": true,  "pods": 24},
+    {"name": "node-2", "ready": true,  "conditions": {"MemoryPressure": false, "DiskPressure": false, "PIDPressure": false, "NetworkUnavailable": false}, "schedulable": true,  "pods": 31},
+    {"name": "node-3", "ready": true,  "conditions": {"MemoryPressure": false, "DiskPressure": false, "PIDPressure": false, "NetworkUnavailable": false}, "schedulable": true,  "pods": 28},
+    {"name": "node-4", "ready": false, "conditions": {"MemoryPressure": true,  "DiskPressure": false, "PIDPressure": false, "NetworkUnavailable": false}, "schedulable": false, "pods": 0,  "reason": "MemoryPressure for 12 minutes"}
+  ],
+  "summary": "node-3 is healthy and ready (28 pods scheduled). node-4 is NotReady due to MemoryPressure."
+}

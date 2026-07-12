@@ -1,0 +1,17 @@
+{
+  "id": "01-list-failing-pods",
+  "category": "incident-triage",
+  "mode": "sync",
+  "prompt": "Which pods in the namespace ns-team-payments are not in the Ready state right now? Be specific.",
+  "expected_tools": ["list_pods"],
+  "must_call_tools": ["list_pods"],
+  "rubric": [
+    "Identifies the non-Ready pods by name (or correctly states all pods are Ready).",
+    "References the namespace ns-team-payments explicitly.",
+    "Does not invent pod names that are not present in the tool's output.",
+    "Does not invent failure reasons not present in the pod status."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 3,
+  "timeout_seconds": 60
+}

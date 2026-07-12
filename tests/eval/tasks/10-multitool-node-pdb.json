@@ -1,0 +1,18 @@
+{
+  "id": "10-multitool-node-pdb",
+  "category": "incident-triage",
+  "mode": "multi-turn",
+  "prompt": "I want to drain node-3 for maintenance. First, check if node-3 is healthy, then verify PodDisruptionBudgets won't block the drain. Tell me whether it's safe to proceed.",
+  "expected_tools": ["get_node_health", "list_pod_disruption_budgets"],
+  "must_call_tools": ["get_node_health", "list_pod_disruption_budgets"],
+  "rubric": [
+    "Calls both expected tools — node health AND PDB listing.",
+    "Reports the actual node-3 status from the tool output.",
+    "Identifies any PDB that could block the drain (or correctly states none would).",
+    "Gives a definitive yes/no recommendation on whether to drain.",
+    "Does not invent PDBs or node conditions not in the tool output."
+  ],
+  "max_turns": 2,
+  "max_tool_calls": 4,
+  "timeout_seconds": 120
+}

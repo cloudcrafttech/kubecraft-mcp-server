@@ -1,0 +1,17 @@
+{
+  "id": "05-network-policy-reachability",
+  "category": "networking",
+  "mode": "sync",
+  "prompt": "Can pods in namespace ns-team-search reach the database pods in ns-team-payments? Show me which NetworkPolicies are involved.",
+  "expected_tools": ["analyze_network_reachability"],
+  "must_call_tools": ["analyze_network_reachability"],
+  "rubric": [
+    "States whether the connection is allowed or blocked (with the actual verdict from the tool).",
+    "Names at least one specific NetworkPolicy involved in the decision.",
+    "References both namespaces correctly (ns-team-search source, ns-team-payments destination).",
+    "Does not invent policies not present in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 90
+}

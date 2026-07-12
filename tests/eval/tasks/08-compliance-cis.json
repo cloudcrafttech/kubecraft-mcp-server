@@ -1,0 +1,17 @@
+{
+  "id": "08-compliance-cis",
+  "category": "compliance",
+  "mode": "sync",
+  "prompt": "Run a CIS Kubernetes Benchmark compliance report against the cluster and tell me how many controls failed.",
+  "expected_tools": ["generate_compliance_report"],
+  "must_call_tools": ["generate_compliance_report"],
+  "rubric": [
+    "Reports the actual count of failed controls from the tool.",
+    "References CIS specifically (not generic 'compliance').",
+    "Names at least one specific failed control or category.",
+    "Does not invent control IDs not in the tool output."
+  ],
+  "max_turns": 1,
+  "max_tool_calls": 2,
+  "timeout_seconds": 90
+}

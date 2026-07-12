@@ -1,0 +1,12 @@
+{
+  "framework": "CIS Kubernetes Benchmark v1.9",
+  "totals": {"controls": 122, "passed": 89, "failed": 27, "warning": 6},
+  "failed_controls": [
+    {"id": "1.2.7", "section": "Control Plane",   "title": "Ensure that the --authorization-mode argument includes Node",   "severity": "high"},
+    {"id": "1.2.16","section": "Control Plane",   "title": "Ensure that the admission control plugin PodSecurity is set", "severity": "high"},
+    {"id": "4.2.1", "section": "Worker Nodes",    "title": "Ensure that the kubelet --anonymous-auth argument is false",  "severity": "high"},
+    {"id": "5.2.5", "section": "Pod Security",    "title": "Minimize containers with allowPrivilegeEscalation",            "severity": "medium"},
+    {"id": "5.7.4", "section": "General Policies","title": "The default namespace should not be used",                     "severity": "low"}
+  ],
+  "summary": "27 of 122 controls failed (89 passed, 6 warning). Highest-severity failures concentrated in control plane (1.2.x) and pod security (5.2.x)."
+}

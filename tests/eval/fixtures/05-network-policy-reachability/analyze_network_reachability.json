@@ -1,0 +1,12 @@
+{
+  "source": {"namespace": "ns-team-search", "labels": {"app": "search-indexer"}},
+  "destination": {"namespace": "ns-team-payments", "labels": {"app": "payments-db", "tier": "data"}},
+  "verdict": "BLOCKED",
+  "reason": "ns-team-payments has a default-deny ingress NetworkPolicy and no allow rule covers ns-team-search.",
+  "policies_evaluated": [
+    {"name": "default-deny-ingress", "namespace": "ns-team-payments", "effect": "denies all ingress not explicitly allowed", "matched": true},
+    {"name": "allow-from-checkout", "namespace": "ns-team-payments", "effect": "allows ingress from ns-team-checkout only", "matched": false},
+    {"name": "egress-to-payments-allowed", "namespace": "ns-team-search", "effect": "allows egress to ns-team-payments — but ingress controls the verdict", "matched": "egress-only"}
+  ],
+  "remediation_hint": "Add a NetworkPolicy in ns-team-payments allowing ingress from ns-team-search pods labeled app=search-indexer."
+}
