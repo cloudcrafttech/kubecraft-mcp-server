@@ -1316,13 +1316,12 @@ TOOL_DISPATCH = {
 
 
 def _handle_register_license(args: dict) -> str:
-    """Register license and invalidate the cached LicenseInfo so changes take effect."""
-    global _license_info
+    """Register license and refresh the cached LicenseInfo so changes take effect."""
     result = licensing.register_license(
         email=args["email"],
         license_key=args.get("license_key"),
     )
-    _license_info = None
+    refresh_license()
     return result
 
 
@@ -1399,6 +1398,20 @@ def _check_license() -> licensing.LicenseInfo:
             logger.exception("License validation failed")
             return licensing.LicenseInfo(False, "error", 0, f"License check failed: {exc}")
     return _license_info
+
+
+def current_license() -> licensing.LicenseInfo:
+    """The license the Pro gate enforces (cached). Status displays read this so
+    they always agree with the gate."""
+    return _check_license()
+
+
+def refresh_license() -> licensing.LicenseInfo:
+    """Drop the cached license and re-validate. Call after anything that changes
+    the license (e.g. registration) so the gate picks it up without a restart."""
+    global _license_info
+    _license_info = None
+    return _check_license()
 
 
 # Tier gating: Free tools always work; Pro tools require a valid, non-Community
@@ -1535,7 +1548,7 @@ def startup() -> list[str]:
     duplicate-registration errors); every call resets and re-runs the license
     check. Returns the names of the loaded plugins.
     """
-    global _license_info, _plugins_loaded, _loaded_plugins
+    global _plugins_loaded, _loaded_plugins
 
     # Plugins load BEFORE the license check: kubecraft-mcp-pro installs its
     # license provider in register(), so validating first would cache the
@@ -1546,8 +1559,7 @@ def startup() -> list[str]:
         if _loaded_plugins:
             logger.info("KubeCraft plugins loaded: %s", ", ".join(_loaded_plugins))
 
-    _license_info = None
-    lic = _check_license()
+    lic = refresh_license()
     logger.info("KubeCraft license: %s", lic.status_text())
     return list(_loaded_plugins)
 

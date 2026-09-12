@@ -207,18 +207,32 @@ def test_handler_exception_is_an_error_result():
 
 # ── HTTP level: the app's startup hook loads plugins; /api/v1/tools reports tier ──
 
-def test_http_tools_listing_reports_tier_after_app_startup(monkeypatch, tmp_path, pro_call_log):
+@pytest.fixture
+def web_client(monkeypatch, tmp_path):
+    """`web_client(plugin)` → context manager yielding a TestClient whose real
+    lifespan (the app's startup hook) has run with `plugin` as the only entry point.
+    Web storage is redirected to tmp_path."""
     testclient = pytest.importorskip("fastapi.testclient")
+    from contextlib import contextmanager
+
     from kubecraft_mcp.web import app as web_app
     from kubecraft_mcp.web import storage
 
     monkeypatch.setenv("KUBECRAFT_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setattr(storage, "_storage_singleton", storage.Storage(tmp_path / "web.sqlite"))
 
-    with _entry_points(_pro_plugin(_expired(), pro_call_log)):
-        with testclient.TestClient(web_app.app) as client:  # runs the app startup hook
-            tools = client.get("/api/v1/tools").json()
-            config = client.get("/api/v1/config").json()
+    @contextmanager
+    def _client(plugin):
+        with _entry_points(plugin), testclient.TestClient(web_app.app) as client:
+            yield client
+
+    return _client
+
+
+def test_http_tools_listing_reports_tier_after_app_startup(web_client, pro_call_log):
+    with web_client(_pro_plugin(_expired(), pro_call_log)) as client:
+        tools = client.get("/api/v1/tools").json()
+        config = client.get("/api/v1/config").json()
 
     by_name = {t["name"]: t for t in tools["tools"]}
     assert by_name[PRO_TOOL]["tier"] == "pro"
@@ -226,3 +240,78 @@ def test_http_tools_listing_reports_tier_after_app_startup(monkeypatch, tmp_path
     assert tools["count"] == len(tools["tools"]) == len(registry.all_tools())
     assert config["toolCount"] == len(registry.all_tools())
     assert config["version"] == "0.2.0"
+
+
+# ── License registration via REST refreshes the shared gate cache ─────────────
+
+class _UpgradableProvider:
+    """Expired until a license key is registered, then a valid paid license —
+    like the real Pro provider after `register_license(email, key)`."""
+
+    def __init__(self):
+        self.info = licensing.LicenseInfo(False, "expired", 0, "Trial expired.")
+
+    def validate_or_create(self):
+        return self.info
+
+    def get_license_info_text(self):
+        return "info"
+
+    def register_license(self, email, license_key=None):
+        self.info = licensing.LicenseInfo(True, "paid", 365, "Paid license active", email=email)
+        return "## License Registered"
+
+
+def test_web_license_registration_refreshes_shared_gate(web_client, pro_call_log):
+    """Regression: POST /api/v1/license/register never invalidated the gate cache,
+    so Pro tools stayed "Pro Required" until restart while the badge said LICENSED."""
+    provider = _UpgradableProvider()
+    with web_client(_pro_plugin(provider, pro_call_log)) as client:
+        assert _execute(PRO_TOOL).gated is True
+        assert client.get("/api/v1/license").json()["valid"] is False
+
+        resp = client.post(
+            "/api/v1/license/register",
+            json={"email": "buyer@example.com", "licenseKey": "KCL2.claims.sig"},
+        )
+        assert resp.status_code == 200
+        assert resp.json() == {"ok": True, "message": "## License Registered"}
+
+        after = _execute(PRO_TOOL)
+        badge = client.get("/api/v1/license").json()
+
+    assert after.gated is False
+    assert after.output_text == "PRO RAN"
+    assert pro_call_log == [{}]
+    assert badge["valid"] is True
+    assert badge["status"] == "[LICENSED]"
+    assert badge["tier"] == "paid"
+
+
+def test_license_badge_reads_the_gate_license(web_client, pro_call_log):
+    """Badge and gate share one source: GET /api/v1/license reports exactly what
+    the gate enforces, never a fresher (or staler) independent validation."""
+    provider = _UpgradableProvider()
+    with web_client(_pro_plugin(provider, pro_call_log)) as client:
+        # License state changes behind the server's back (no registration call).
+        provider.info = licensing.LicenseInfo(True, "paid", 365, "Paid license active")
+        badge = client.get("/api/v1/license").json()
+        gated = _execute(PRO_TOOL).gated
+
+    assert gated is True
+    assert badge["valid"] is False
+    assert badge["status"] == "[EXPIRED] Trial expired."
+
+
+def test_stdio_license_registration_refreshes_shared_gate(pro_call_log):
+    provider = _UpgradableProvider()
+    _startup_with(_pro_plugin(provider, pro_call_log))
+    assert server.pro_gate(PRO_TOOL) is not None
+
+    reg = anyio.run(server.handle_call_tool, "register_license",
+                    {"email": "buyer@example.com", "license_key": "KCL2.claims.sig"})
+
+    assert reg.isError is False
+    assert server.pro_gate(PRO_TOOL) is None
+    assert server.refresh_license().status_text() == "[LICENSED]"
+    assert _execute(PRO_TOOL).output_text == "PRO RAN"
