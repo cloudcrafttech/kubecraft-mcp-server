@@ -69,7 +69,7 @@ class LicenseInfo:
     def status_text(self) -> str:
         if self.valid and self.license_type == "trial":
             return f"[TRIAL] {self.days_remaining} days remaining"
-        if self.valid and self.license_type == "paid":
+        if self.valid and self.license_type in ("paid", "enterprise"):
             return "[LICENSED]"
         if self.valid and self.license_type == "community":
             return "[COMMUNITY]"

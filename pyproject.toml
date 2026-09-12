@@ -1,6 +1,6 @@
 [project]
 name = "kubecraft-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server for Kubernetes cluster visualization and management, with built-in chat UI"
 requires-python = ">=3.10"
 dependencies = [

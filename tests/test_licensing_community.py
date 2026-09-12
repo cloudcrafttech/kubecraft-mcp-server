@@ -24,6 +24,12 @@ def test_register_license_community_stub():
     assert "Invalid Email" in bad
 
 
+def test_enterprise_status_text_is_licensed():
+    from kubecraft_mcp import licensing
+    assert licensing.LicenseInfo(True, "enterprise", 365, "Enterprise").status_text() == "[LICENSED]"
+    assert licensing.LicenseInfo(True, "paid", 300, "Paid").status_text() == "[LICENSED]"
+
+
 def test_provider_delegation():
     from kubecraft_mcp import licensing
 

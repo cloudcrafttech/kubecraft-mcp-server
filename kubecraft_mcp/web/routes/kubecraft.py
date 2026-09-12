@@ -8,7 +8,8 @@ import anyio
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from kubecraft_mcp import licensing
+from kubecraft_mcp import licensing, registry
+from kubecraft_mcp.web.tool_runner import list_available_tools
 
 logger = logging.getLogger("kubecraft-mcp.web.kubecraft")
 
@@ -87,8 +88,9 @@ async def register_license(payload: RegisterLicenseIn) -> dict:
 
 @router.get("/api/v1/tools")
 async def list_tools() -> dict:
-    """Inventory of every MCP tool — used by the Settings page and capabilities probe."""
-    from kubecraft_mcp.server import TOOLS
+    """Inventory of every registered tool (Free + plugins) with its tier — used by
+    the Settings page and capabilities probe."""
+    tools = list_available_tools()
 
     return {
         "tools": [
@@ -96,8 +98,9 @@ async def list_tools() -> dict:
                 "name": t.name,
                 "title": getattr(t, "title", "") or t.name,
                 "description": getattr(t, "description", "") or "",
+                "tier": registry.get_spec(t.name).tier,
             }
-            for t in TOOLS
+            for t in tools
         ],
-        "count": len(TOOLS),
+        "count": len(tools),
     }

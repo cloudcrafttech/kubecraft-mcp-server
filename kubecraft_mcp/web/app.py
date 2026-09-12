@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,12 +16,32 @@ from kubecraft_mcp.web.storage import get_storage
 logger = logging.getLogger("kubecraft-mcp.web")
 
 
+async def _on_startup() -> None:
+    from kubecraft_mcp import observability
+    from kubecraft_mcp import server  # lazy: keeps `import kubecraft_mcp.web` light
+
+    observability.setup_tracing()
+    observability.setup_cost_ledger()
+    # Same startup as stdio: load plugins (e.g. kubecraft-mcp-pro), then validate
+    # the license, so web mode sees and gates Pro tools exactly like stdio.
+    server.startup()
+    await get_storage().init()
+    logger.info("KubeCraft web ready")
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    await _on_startup()
+    yield
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="KubeCraft Web",
-        version="0.1.0",
+        version="0.2.0",
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
+        lifespan=_lifespan,
     )
 
     # CORS — only matters in dev when Vite serves on :5173 and proxies /api/*.
@@ -33,14 +54,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
-    @app.on_event("startup")
-    async def _on_startup() -> None:
-        from kubecraft_mcp import observability
-        observability.setup_tracing()
-        observability.setup_cost_ledger()
-        await get_storage().init()
-        logger.info("KubeCraft web ready")
 
     # API routes
     app.include_router(chat.router)

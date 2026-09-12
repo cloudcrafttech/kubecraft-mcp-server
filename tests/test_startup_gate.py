@@ -54,9 +54,11 @@ def _isolate(monkeypatch):
     registry.clear()
     server._bootstrap_registry()
     server._license_info = None
+    server._plugins_loaded = False
     yield
     licensing.set_license_provider(None)
     server._license_info = None
+    server._plugins_loaded = False
     registry.clear()
     server._bootstrap_registry()
 

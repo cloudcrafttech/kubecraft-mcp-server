@@ -81,6 +81,7 @@ class ToolUseResult:
     output_html_b64: Optional[str] = None   # HTML base64 (3D topology)
     files: list[dict] = field(default_factory=list)  # downloadable artifacts: [{label, url, size?}]
     error: Optional[str] = None
+    gated: bool = False  # True when the Pro gate blocked the call; output_text is the upgrade prompt
 
 
 @dataclass

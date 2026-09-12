@@ -1,9 +1,13 @@
 """Async wrapper that lets the LLM bridge invoke any registered MCP tool.
 
-Mirrors the dispatch logic in `kubecraft_mcp.server.handle_call_tool`:
-  - render_3d_topology  → returns (summary, html_b64) as ToolUseResult.output_html_b64
-  - RENDER_DISPATCH     → returns (summary, png_b64) as ToolUseResult.output_image_b64
-  - TOOL_DISPATCH       → returns text as ToolUseResult.output_text
+Mirrors `kubecraft_mcp.server.handle_call_tool`: every call goes through the
+plugin registry (Free tools + any installed plugin such as kubecraft-mcp-pro)
+and the SAME Pro gate (`server.pro_gate`). A gated call returns the upgrade
+prompt as `output_text` with `gated=True`; the handler never runs. Otherwise
+dispatch is by `ToolSpec.kind`:
+  - "html_resource" → (summary, html)    → ToolUseResult.output_html_b64
+  - "image"         → (summary, png_b64) → ToolUseResult.output_image_b64
+  - "text"          → str                → ToolUseResult.output_text
 
 Tools that produce downloadable artifacts (e.g. compliance reports) embed a
 hidden marker `<!-- KUBECRAFT_FILES:[{...}] -->` in their text output. The
@@ -26,7 +30,9 @@ from typing import Optional
 
 import anyio
 
-from kubecraft_mcp import observability
+from mcp import types
+
+from kubecraft_mcp import observability, registry
 from kubecraft_mcp.llm.base import ToolUseResult
 
 
@@ -152,19 +158,40 @@ async def execute_tool(
     tool_use_id: str,
 ) -> ToolUseResult:
     """Execute one MCP tool and return a normalized ToolUseResult."""
-    # Lazy import to avoid pulling the full MCP server module at web import time
-    from kubecraft_mcp.server import RENDER_DISPATCH, TOOL_DISPATCH
-    from kubecraft_mcp.tools import render
+    # Lazy import to avoid pulling the full MCP server module at web import time.
+    # Importing it also registers the Free tools in the registry.
+    from kubecraft_mcp.server import pro_gate
 
     args = arguments or {}
+
+    # ── Pro gate (shared with stdio) — the handler never runs when gated ──
+    gate = await anyio.to_thread.run_sync(lambda: pro_gate(tool_name))
+    if gate is not None:
+        return ToolUseResult(
+            id=tool_use_id,
+            tool_name=tool_name,
+            output_text=gate,
+            gated=True,
+        )
+
+    spec = registry.get_spec(tool_name)
     t0 = time.monotonic()
     error = False
     namespace = args.get("namespace") if isinstance(args, dict) else None
 
     try:
-        # ── 3D topology → HTML embedded resource ──────────────────────
-        if tool_name == "render_3d_topology":
-            summary, html_content = await anyio.to_thread.run_sync(render.render_3d_topology)
+        if spec is None:
+            error = True
+            return ToolUseResult(
+                id=tool_use_id,
+                tool_name=tool_name,
+                output_text="",
+                error=f"Unknown tool: {tool_name}",
+            )
+
+        # ── HTML embedded resource (e.g. 3D topology) ─────────────────
+        if spec.kind == "html_resource":
+            summary, html_content = await anyio.to_thread.run_sync(lambda: spec.handler(args))
             html_b64 = base64.standard_b64encode(html_content.encode("utf-8")).decode("ascii")
             return ToolUseResult(
                 id=tool_use_id,
@@ -174,10 +201,8 @@ async def execute_tool(
             )
 
         # ── PNG render tools ──────────────────────────────────────────
-        if tool_name in RENDER_DISPATCH:
-            summary, png_b64 = await anyio.to_thread.run_sync(
-                lambda: RENDER_DISPATCH[tool_name](args),
-            )
+        if spec.kind == "image":
+            summary, png_b64 = await anyio.to_thread.run_sync(lambda: spec.handler(args))
             return ToolUseResult(
                 id=tool_use_id,
                 tool_name=tool_name,
@@ -186,17 +211,7 @@ async def execute_tool(
             )
 
         # ── Text tools ────────────────────────────────────────────────
-        handler = TOOL_DISPATCH.get(tool_name)
-        if not handler:
-            error = True
-            return ToolUseResult(
-                id=tool_use_id,
-                tool_name=tool_name,
-                output_text="",
-                error=f"Unknown tool: {tool_name}",
-            )
-
-        result_text = await anyio.to_thread.run_sync(lambda: handler(args))
+        result_text = await anyio.to_thread.run_sync(lambda: spec.handler(args))
         clean_text, files = _extract_files(result_text or "")
         compacted = compress_tool_output(clean_text, tool_name)
         return ToolUseResult(
@@ -221,10 +236,10 @@ async def execute_tool(
         observability.record_call(tool_name, duration_ms, error=error, namespace=namespace)
 
 
-def list_available_tools() -> list:
-    """Return the full list of registered MCP tools (for tool_use definitions)."""
-    from kubecraft_mcp.server import TOOLS
-    return list(TOOLS)
+def list_available_tools() -> list[types.Tool]:
+    """Every registered tool — Free plus any loaded plugin (for tool_use definitions)."""
+    import kubecraft_mcp.server  # noqa: F401 — first import registers the Free tools
+    return registry.all_tools()
 
 
 def truncate_for_llm(text: str, limit: int = 32_000) -> str:
