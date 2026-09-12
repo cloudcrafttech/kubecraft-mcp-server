@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "MCP server for Kubernetes cluster visualization and management, with built-in chat UI"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp[cli]>=1.27",
+    "mcp[cli]>=1.27,<2",  # mcp 2.x removed the Server.list_tools/call_tool decorators
     "kubernetes>=26.1",
     "pyyaml>=6.0",
     "anyio>=4.0",

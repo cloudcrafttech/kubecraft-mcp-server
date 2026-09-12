@@ -1391,12 +1391,18 @@ _license_info: Optional[licensing.LicenseInfo] = None
 def _check_license() -> licensing.LicenseInfo:
     global _license_info
     if _license_info is None:
-        _license_info = licensing.validate_or_create()
+        try:
+            _license_info = licensing.validate_or_create()
+        except Exception as exc:
+            # A broken provider must not crash the server or open the gate.
+            # Not cached, so a corrected environment takes effect on the next call.
+            logger.exception("License validation failed")
+            return licensing.LicenseInfo(False, "error", 0, f"License check failed: {exc}")
     return _license_info
 
 
-# Tier gating: Free tools always work; Pro tools require a valid license.
-# The Pro tier registry lives in `licensing.PRO_TOOLS` (single source of truth).
+# Tier gating: Free tools always work; Pro tools require a valid, non-Community
+# license. Tier comes from each ToolSpec (set by the plugin that registered it).
 # License-management tools must always be reachable so users can register or
 # inspect their key even if the trial has expired.
 _LICENSE_TOOLS = {"get_license_info", "register_license"}
@@ -1419,7 +1425,7 @@ async def handle_call_tool(
     # is installed, `_check_license` consults its provider for the real status.
     if spec is not None and spec.tier == "pro" and name not in _LICENSE_TOOLS:
         lic = _check_license()
-        if not lic.valid:
+        if not lic.valid or lic.license_type == "community":
             return types.CallToolResult(
                 content=[types.TextContent(
                     type="text",
@@ -1512,17 +1518,21 @@ def main():
     """Entry point — runs the MCP server over stdio."""
     from mcp.server.stdio import stdio_server
 
-    lic = licensing.validate_or_create()
-    logger.info("KubeCraft license: %s", lic.status_text())
     global _license_info
-    _license_info = lic
 
     observability.setup_tracing()
     observability.setup_cost_ledger()
 
+    # Plugins load BEFORE the license check: kubecraft-mcp-pro installs its
+    # license provider in register(), so validating first would cache the
+    # Community result and leave every Pro tool ungated.
     loaded = plugins.load_plugins()
     if loaded:
         logger.info("KubeCraft plugins loaded: %s", ", ".join(loaded))
+
+    _license_info = None
+    lic = _check_license()
+    logger.info("KubeCraft license: %s", lic.status_text())
 
     async def run():
         async with stdio_server() as streams:
