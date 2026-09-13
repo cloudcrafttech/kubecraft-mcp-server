@@ -1,20 +1,22 @@
 # Submitting KubeCraft to the Docker MCP Catalog
 
 This file is the operator runbook for opening the catalog PR. It assumes the
-artifacts under `catalog/` (server.yaml, tools.json, readme.md per tile) are
-the source of truth — they get copied verbatim into our fork of
+artifacts under `catalog/kubecraft-mcp/` (server.yaml, tools.json, readme.md)
+are the source of truth — they get copied verbatim into our fork of
 `docker/mcp-registry`.
 
-We submit **two tiles**:
+We submit **one tile**:
 
 | Tile name              | Tools | Audience                                        |
 |------------------------|------:|-------------------------------------------------|
-| `kubecraft-mcp`        | 73    | Free Community Edition — read-mostly K8s ops    |
-| `kubecraft-mcp-pro`    | 140   | Paid tier — compliance, security, mutations     |
+| `kubecraft-mcp`        | 73    | Community Edition (MIT) — read-mostly K8s ops   |
 
-Both point to the same image (`mcp/kubecraft-mcp`). Pro tools are gated at
-runtime by [licensing.PRO_TOOLS](../kubecraft_mcp/licensing.py); the gate
-lives in `server.handle_call_tool`.
+The tile points to the Community Edition image (`mcp/kubecraft-mcp`), which
+contains only these 73 tools. KubeCraft Pro is a separately licensed add-on
+distributed privately — it is not submitted to the public catalog and its
+image is never published to public Docker Hub.
+
+Repository: https://github.com/cloudcrafttech/kubecraft-mcp-server
 
 ## Pre-flight checklist
 
@@ -23,14 +25,14 @@ Run through these before forking the registry:
 - [ ] `LICENSE` file exists in repo root (MIT) — required by the catalog PR
       template's "Open Source" check.
 - [ ] All `<REPO_URL>` and `<COMMIT_SHA>` placeholders in
-      `catalog/kubecraft-mcp/server.yaml` and
-      `catalog/kubecraft-mcp-pro/server.yaml` have been replaced.
+      `catalog/kubecraft-mcp/server.yaml` have been replaced
+      (`<REPO_URL>` → `cloudcrafttech/kubecraft-mcp-server`).
 - [ ] `kubecraft_mcp/assets/logo.png` is committed and reachable via
-      `https://raw.githubusercontent.com/<REPO_URL>/main/kubecraft_mcp/assets/logo.png`
+      `https://raw.githubusercontent.com/cloudcrafttech/kubecraft-mcp-server/main/kubecraft_mcp/assets/logo.png`
       (open it in a browser to confirm).
-- [ ] Repo is on the GitHub URL referenced in `source.project` (do the rename
-      *before* opening the catalog PR — Docker pins to a specific commit on
-      that URL, and changing it later is messy).
+- [ ] Repo is on the GitHub URL referenced in `source.project`
+      (https://github.com/cloudcrafttech/kubecraft-mcp-server) — Docker pins to
+      a specific commit on that URL, and changing it later is messy.
 - [ ] Latest commit you want pinned is pushed to `main`.
 - [ ] Image builds locally (`docker build -t mcp/kubecraft-mcp .`) and the
       stdio MCP entrypoint runs (`docker run --rm -i mcp/kubecraft-mcp` —
@@ -61,47 +63,34 @@ cd mcp-registry
 ```bash
 KUBECRAFT_REPO=/path/to/kubecraft-mcp-server   # adjust
 
-# CE tile
 mkdir -p servers/kubecraft-mcp
 cp $KUBECRAFT_REPO/catalog/kubecraft-mcp/server.yaml  servers/kubecraft-mcp/
 cp $KUBECRAFT_REPO/catalog/kubecraft-mcp/tools.json   servers/kubecraft-mcp/
 cp $KUBECRAFT_REPO/catalog/kubecraft-mcp/readme.md    servers/kubecraft-mcp/
-
-# Pro tile
-mkdir -p servers/kubecraft-mcp-pro
-cp $KUBECRAFT_REPO/catalog/kubecraft-mcp-pro/server.yaml  servers/kubecraft-mcp-pro/
-cp $KUBECRAFT_REPO/catalog/kubecraft-mcp-pro/tools.json   servers/kubecraft-mcp-pro/
-cp $KUBECRAFT_REPO/catalog/kubecraft-mcp-pro/readme.md    servers/kubecraft-mcp-pro/
 ```
 
 ### 3. Run the registry's validators
 
 ```bash
 task validate -- --name kubecraft-mcp
-task validate -- --name kubecraft-mcp-pro
 
-# These exercise the JSON Schema for server.yaml + tools.json. Fix any errors
-# they report — the most common ones are missing `category`, malformed
+# This exercises the JSON Schema for server.yaml + tools.json. Fix any errors
+# it reports — the most common ones are missing `category`, malformed
 # `parameters.type`, or unknown tags.
 ```
 
 ### 4. Build catalog tarball locally + import into Docker Desktop
 
 ```bash
-# CE tile build (Docker hosts the image as mcp/kubecraft-mcp)
+# Docker hosts the image as mcp/kubecraft-mcp
 task build -- --tools kubecraft-mcp
 task catalog -- kubecraft-mcp
 docker mcp catalog import $PWD/catalogs/kubecraft-mcp/catalog.yaml
-
-# Pro tile (same image, different tile)
-task build -- --tools kubecraft-mcp-pro
-task catalog -- kubecraft-mcp-pro
-docker mcp catalog import $PWD/catalogs/kubecraft-mcp-pro/catalog.yaml
 ```
 
-Open Docker Desktop → MCP Toolkit. You should see both tiles. Install one,
-configure the kubeconfig path, and verify a free tool runs and a pro tool
-returns the upgrade prompt (or works during the trial window).
+Open Docker Desktop → MCP Toolkit. You should see the tile. Install it,
+configure the kubeconfig path, and verify a tool (e.g. `get_cluster_info`)
+returns cluster data.
 
 When you're done testing:
 
@@ -113,19 +102,18 @@ docker mcp catalog reset
 
 ```bash
 git checkout -b add-kubecraft-mcp
-git add servers/kubecraft-mcp servers/kubecraft-mcp-pro
-git commit -m "Add KubeCraft MCP server (Community + Pro tiles)"
+git add servers/kubecraft-mcp
+git commit -m "Add KubeCraft MCP server (Community Edition)"
 git push -u origin add-kubecraft-mcp
 
 gh pr create --repo docker/mcp-registry \
-  --title "Add KubeCraft (Community + Pro)" \
+  --title "Add KubeCraft (Community Edition)" \
   --body "$(cat ../catalog/PR_BODY.md)"
 ```
 
-If your tiles need credentials Docker can use to test (kubeconfig + license
-key), share them via [the test-credentials form](https://forms.gle/6Lw3nsvu2d6nFg8e6)
-linked from the registry's CONTRIBUTING.md. Otherwise they may be unable to
-reproduce a working call to a Pro tool during review.
+If reviewers need a cluster to test against, share a kubeconfig via
+[the test-credentials form](https://forms.gle/6Lw3nsvu2d6nFg8e6) linked from
+the registry's CONTRIBUTING.md. No license key is needed.
 
 ### 6. Address review feedback
 
@@ -139,11 +127,8 @@ review-blocking issues:
 - **Image too large** — KubeCraft's image includes Helm + Pillow fonts; on the
   larger side but acceptable. If they push back, we can move Helm to a
   lazy-fetched cache directory.
-- **Trial UX confusion** — if reviewers install Pro and try a tool before
-  registering, the upgrade prompt should be self-explanatory. Manually run
-  through this flow once before submitting.
 
-Once approved, both tiles appear at:
+Once approved, the tile appears at:
 - https://hub.docker.com/mcp
 - Docker Desktop's MCP Toolkit
 - `mcp/kubecraft-mcp` namespace on Docker Hub (Docker builds and signs)

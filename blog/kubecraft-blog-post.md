@@ -161,9 +161,9 @@ KubeCraft runs as a Docker container. It works with any Kubernetes distribution 
 | Claude Desktop | `claude_desktop_config.json` |
 | Claude Code | `~/.claude/mcp.json` |
 
-### Pricing
+### Editions & Licensing
 
-KubeCraft is available with a **30-day free trial** — no credit card required. After that, it's **$200 per year**. One license, unlimited clusters.
+The KubeCraft **Community Edition** is open source under the MIT License — 73 tools, no trial and no license key. **KubeCraft Pro** is a separately licensed add-on that adds 67 more tools (140 total), with a 30-day trial and commercial license keys.
 
 > **Key takeaway:** Pull the Docker image, point it at your kubeconfig, and you're running in 30 seconds.
 

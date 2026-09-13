@@ -4,6 +4,7 @@ Pro-only code (the 3D topology viewer, the premium Pillow architecture renderer,
 the NetworkPolicy reachability engine, and helpers only Pro tools call) lives in
 the private kubecraft-mcp-pro package. This guards against it drifting back in.
 """
+import ast
 import importlib
 import importlib.util
 from pathlib import Path
@@ -40,11 +41,22 @@ def test_no_3d_topology_module():
     assert importlib.util.find_spec("kubecraft_mcp.k8s.topology_3d") is None
 
 
+def _premium_renderer_defs(source: str) -> list[str]:
+    """Top-level functions in renderer source that belong to the premium renderer."""
+    return [
+        n.name for n in ast.parse(source).body
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and (n.name == "render_architecture" or n.name.startswith("_draw_"))
+    ]
+
+
 def test_no_premium_architecture_renderer():
     if importlib.util.find_spec("kubecraft_mcp.k8s.renderer") is None:
         return  # module removed entirely
     renderer = importlib.import_module("kubecraft_mcp.k8s.renderer")
     assert not hasattr(renderer, "render_architecture")
+    # Its card/connection drawing helpers must not linger either.
+    assert _premium_renderer_defs((PKG / "k8s" / "renderer.py").read_text()) == []
 
 
 @pytest.mark.parametrize(
