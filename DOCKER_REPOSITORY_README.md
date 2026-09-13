@@ -21,15 +21,18 @@ KubeCraft brings that context into your AI workflow so you can:
 
 ## Features
 
+This image is the open-source **Community Edition** (73 tools). Items marked *(Pro)* come from the
+separately licensed **KubeCraft Pro** add-on, which is not included in this image.
+
 ### Core Kubernetes Operations
 
 - Cluster info, namespaces, nodes, health checks
 - Pods, deployments, services, ingresses, HPAs, quotas, and more
 - Resource describe + usage insights
 - Pod diagnostics, events, and logs
-- Pod exec support
+- Pod exec support *(Pro)*
 
-### Management Workflows
+### Management Workflows *(Pro)*
 
 - Scale and restart deployments
 - Rollout history and rollback
@@ -42,14 +45,14 @@ KubeCraft brings that context into your AI workflow so you can:
 - RBAC inspection
 - Storage overview
 - Network policy summaries
-- Service endpoint diagnostics
-- Cert-manager and policy engine health checks
+- Service endpoint diagnostics *(Pro)*
+- Policy engine summaries; cert-manager health checks *(Pro)*
 
 ### Visualization
 
 - Mermaid topology and architecture diagrams
 - Rendered PNG dashboards
-- Interactive 3D topology output (self-contained HTML via Three.js)
+- Interactive 3D topology output (self-contained HTML via Three.js) *(Pro)*
 - Namespace and network views
 - Application architecture maps
 
@@ -58,16 +61,16 @@ KubeCraft brings that context into your AI workflow so you can:
 - Argo CD support
 - Flux CD support
 - Tekton pipeline visibility
-- Unified GitOps visualization
+- Unified GitOps visualization *(Pro)*
 - OpenShift-specific tools (routes, projects, builds)
 
 ### Multi-Cluster, Cost & Observability
 
 - List/switch kube contexts
-- Multi-cluster overview
-- Cost analysis and rightsizing support
-- Prometheus query integration
-- Loki query integration
+- Multi-cluster overview *(Pro)*
+- Cost analysis and rightsizing support *(Pro)*
+- Prometheus query integration *(Pro)*
+- Loki query integration *(Pro)*
 - OpenTelemetry-compatible server stats
 
 ### GPU / Accelerators
@@ -75,14 +78,14 @@ KubeCraft brings that context into your AI workflow so you can:
 - GPU workload discovery
 - Cluster GPU readiness checks
 - Allocation and metrics visualization
-- NVIDIA SMI integration helpers
+- NVIDIA SMI integration helpers *(Pro)*
 - PromQL reference helpers
 
 ---
 
 ## Tooling Coverage
 
-KubeCraft currently includes **90+ MCP tools** across cluster ops, diagnostics, visualization, GitOps, OpenShift, Helm, GPU workflows, observability, and licensing.
+The Community Edition includes **73 MCP tools** across cluster ops, diagnostics, visualization, GitOps, OpenShift, Helm, GPU workflows, observability, and licensing. With KubeCraft Pro installed, the server exposes **140**.
 
 ---
 
@@ -172,11 +175,11 @@ Mount both kubeconfig and an output directory if you want exported diagram artif
 |---|---|
 | `KUBECONFIG` | Path to kubeconfig inside container |
 | `KUBECRAFT_OUTPUT_DIR` | Folder for rendered PNG/HTML outputs |
-| `KUBECRAFT_CPU_HOUR_RATE` | CPU pricing for cost analysis |
-| `KUBECRAFT_MEM_GIB_HOUR_RATE` | Memory pricing for cost analysis |
+| `KUBECRAFT_CPU_HOUR_RATE` | CPU rate for cost analysis *(Pro)* |
+| `KUBECRAFT_MEM_GIB_HOUR_RATE` | Memory rate for cost analysis *(Pro)* |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry OTLP endpoint |
-| `ARGOCD_SERVER` | Argo CD server URL |
-| `ARGOCD_TOKEN` | Argo CD API token |
+| `ARGOCD_SERVER` | Argo CD server URL (sync/rollback, *Pro*) |
+| `ARGOCD_TOKEN` | Argo CD API token (sync/rollback, *Pro*) |
 | `KUBECRAFT_PROMETHEUS_URL` | Prometheus base URL |
 | `KUBECRAFT_PROMETHEUS_TOKEN` | Optional Prometheus bearer token |
 | `KUBECRAFT_PROMETHEUS_USER` / `KUBECRAFT_PROMETHEUS_PASSWORD` | Optional Prometheus basic auth |
@@ -184,8 +187,8 @@ Mount both kubeconfig and an output directory if you want exported diagram artif
 | `KUBECRAFT_LOKI_TOKEN` | Optional Loki bearer token |
 | `KUBECRAFT_LOKI_USER` / `KUBECRAFT_LOKI_PASSWORD` | Optional Loki basic auth |
 | `KUBECRAFT_LOKI_ORG_ID` | Optional Loki tenant header |
-| `KUBECRAFT_LICENSE_KEY` | License key override |
-| `KUBECRAFT_EMAIL` | Email used for license registration |
+| `KUBECRAFT_LICENSE_KEY` | KubeCraft Pro license key override (unused by the Community Edition) |
+| `KUBECRAFT_EMAIL` | Email used for KubeCraft Pro license registration |
 
 ---
 
@@ -193,10 +196,10 @@ Mount both kubeconfig and an output directory if you want exported diagram artif
 
 - "What's unhealthy in this namespace and why?"
 - "Show recent pod failures and related events."
-- "Scale this deployment and verify rollout state."
+- "Scale this deployment and verify rollout state." *(Pro)*
 - "Render architecture for `payments` namespace."
 - "Show Argo CD app status and sync drift."
-- "Give me a rightsizing report for current workloads."
+- "Give me a rightsizing report for current workloads." *(Pro)*
 - "List GPU workloads and current allocation pressure."
 
 ---
@@ -217,15 +220,12 @@ Recommended practices:
 
 ## Licensing
 
-KubeCraft is a commercial product by CloudCraft Labs.
+This image is the KubeCraft **Community Edition**: open source under the MIT License, all 73 tools, no trial and no license key.
 
-- **30-day free trial**
-- **$200/year**
-- One license, unlimited clusters
+**KubeCraft Pro** is a separately licensed add-on from CloudCraft Labs (67 more tools, 30-day trial, commercial license keys); see https://cloudcraftlabs.io/pricing.
 
-Use built-in tools to check and register licensing status:
-- `get_license_info`
-- `register_license`
+- `get_license_info` reports the Community edition in this image
+- `register_license` explains that registration applies to KubeCraft Pro
 
 ---
 

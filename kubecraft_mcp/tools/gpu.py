@@ -23,10 +23,6 @@ from kubecraft_mcp.k8s.gpu_utils import (
 logger = logging.getLogger("kubecraft.gpu")
 
 
-def _prom_url() -> str:
-    return metrics_backend.get_prometheus_base_url()
-
-
 def _prom_query(query: str) -> dict | str:
     if not metrics_backend.prometheus_configured():
         return "not_configured"
@@ -260,5 +256,3 @@ def collect_gpu_sparkline_series(
     label = metric_bits.get("Hostname") or metric_bits.get("pod") or metric_bits.get("instance") or "series0"
     title = f"GPU sparkline — {q} @ {label}"
     return title, points
-
-

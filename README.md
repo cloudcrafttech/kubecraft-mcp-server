@@ -2,39 +2,44 @@
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that gives AI assistants (Claude, Cursor, etc.) full visibility and control over Kubernetes clusters.
 
-## Features (140 tools)
+## Features (73 Community tools · 140 with KubeCraft Pro)
 
-| Category | Tools | Count |
-|----------|-------|-------|
-| **Cluster Info** | `get_cluster_info`, `list_namespaces`, `list_nodes` (includes **GPU(alloc)** column), `get_node_health` | 4 |
-| **Resources** | `list_pods`, `list_deployments`, `list_services`, `list_ingresses`, `list_gateway_api`, `list_hpas`, `list_resource_quotas`, `list_pod_disruption_budgets`, `list_resources`, `describe_resource`, `get_resource_usage` | 11 |
-| **Diagnostics** | `diagnose_pod`, `get_pod_logs`, `get_events` | 3 |
-| **Management** | `scale_deployment`, `restart_deployment`, `rollout_history`, `rollback_deployment`, `cordon_node`, `uncordon_node`, `delete_resource`, `apply_manifest`, `validate_manifest` | 9 |
-| **Platform / Posture** | `inspect_rbac`, `list_storage_overview`, `cert_manager_health`, `summarize_network_policies`, `diagnose_service_endpoints`, `summarize_policy_engines` | 6 |
-| **Security Posture** | `summarize_pod_security_standards`, `audit_service_accounts`, `summarize_image_vulnerabilities`, `audit_secret_hygiene` | 4 |
-| **Workloads** | `list_daemonsets`, `restart_daemonset`, `list_statefulsets`, `scale_statefulset`, `restart_statefulset`, `list_cronjobs`, `list_jobs`, `trigger_cronjob`, `analyze_pod_disruption` | 9 |
-| **Cluster Intelligence** | `cluster_health_score`, `scan_deprecations`, `unused_resource_report` | 3 |
-| **Advanced Storage** | `list_csi_drivers` (capabilities + node registration), `list_volume_snapshots` (snapshot.storage.k8s.io), `analyze_storage_capacity` (PV/PVC utilization + CSIStorageCapacity) | 3 |
-| **Advanced Networking** | `list_ingress_classes`, `detect_service_mesh` (Istio/Linkerd/Cilium + sidecar status), `detect_cni` (Calico/Cilium/Flannel/AWS VPC/etc.), `diagnose_coredns`, `analyze_network_reachability` (NetworkPolicy posture), `visualize_network_policies` (Mermaid graph), `simulate_pod_reachability` (pure-logic NetworkPolicy walker), `visualize_egress_allowances` (NS → external CIDR Mermaid), `find_unprotected_workloads` (zero-trust gap detector), `audit_loadbalancers` (LB services + pending allocations), `port_conflict_check` (NodePort + hostNetwork conflicts), `dns_lookup` (cluster-DNS view of any hostname) | 12 |
-| **Ingress Audit** | `audit_ingress_endpoints` (backends + TLS), `audit_ingress_tls` (cert expiry, sorted by urgency), `visualize_ingress_topology` (Mermaid Ingress → Service → Pod chains), `test_ingress_connectivity` (synthetic curl probe with timing breakdown) | 4 |
-| **Access Control (RBAC YAML)** | `grant_namespace_access` (viewer/editor/admin), `grant_resource_access` (least-privilege Role generator + lint warnings), `revoke_access` (find + remove all bindings) | 3 |
-| **Compliance Reporting** | `generate_compliance_report` — aggregates evidence from 11 audit-relevant tools and exports to **Markdown + PDF + DOCX**. Supports CIS Kubernetes Benchmark, SOC 2, ISO 27001, NIST 800-53, PCI-DSS, HIPAA, or comprehensive (all). Multi-cluster optional. | 1 |
-| **CRDs & Operators** | `list_crds`, `describe_crd`, `count_custom_resources` (find bloat), `detect_operators` (combines OLM + known-group + Deployment-pattern signals), `audit_finalizers` (stuck-Terminating resources + unstuck recipes), `audit_operator_rbac` (flag operators running with cluster-admin), `find_orphan_crs` (CRs after operator uninstall), `audit_crd_versions` (multi-version + conversion strategy + preserveUnknownFields), `list_olm_subscriptions`, `visualize_operators` (Mermaid: operators → CRDs → CR counts) | 10 |
-| **Visualization** | `visualize_cluster_topology`, `visualize_namespace`, `visualize_network`, `visualize_app_architecture`, `analyze_connections` | 5 |
-| **Rendered Diagrams** | `render_cluster_topology`, `render_namespace`, `render_network`, `render_app_architecture`, `render_app_architecture_premium`, `render_gpu_dashboard`, `render_gpu_metrics`, `render_gpu_sparkline` | 8 |
-| **3D Visualization** | `render_3d_topology` — interactive Three.js 3D cluster topology returned as MCP `EmbeddedResource` (HTML) + auto-opens in browser | 1 |
-| **Multi-Cluster** | `list_contexts`, `switch_context`, `multi_cluster_overview` | 3 |
-| **Pod Exec** | `exec_command` | 1 |
-| **Helm** | `helm_list`, `helm_get_values`, `helm_install`, `helm_uninstall` | 4 |
-| **Cost Analysis** | `analyze_cost`, `rightsizing_report` | 2 |
-| **OpenShift** | `openshift_detect`, `openshift_list_routes`, `openshift_list_projects`, `openshift_list_builds` | 4 |
-| **ArgoCD** | `argocd_detect`, `argocd_list_apps`, `argocd_get_app`, `argocd_list_projects`, `argocd_app_history`, `argocd_sync_app`, `argocd_rollback_app`, `visualize_argocd` | 8 |
-| **Flux CD** | `flux_detect`, `flux_list_sources`, `flux_list_kustomizations`, `flux_list_helmreleases`, `visualize_flux` | 5 |
-| **Tekton** | `tekton_detect`, `tekton_list_pipelines`, `tekton_list_runs`, `tekton_list_tasks`, `visualize_tekton` | 5 |
-| **GitOps Overview** | `visualize_gitops` — unified Mermaid diagram of all detected CD tools | 1 |
-| **GPU / Accelerators** | `list_gpu_workloads`, `gpu_cluster_readiness`, `visualize_gpu_allocation`, `visualize_gpu_metrics`, `gpu_nvidia_smi`, `get_gpu_promql_reference` | 6 |
-| **Observability** | `get_server_stats` (OpenTelemetry), `prometheus_query`, `loki_query` | 3 |
-| **License** | `get_license_info`, `register_license` | 2 |
+The open-source **Community Edition** (this repository, MIT) ships **73 tools**. The separately licensed
+**KubeCraft Pro** add-on registers **67 more** (140 total); those are marked <sup>Pro</sup> below and
+are not included in this repository or the Community image.
+
+| Category | Tools | Community | With Pro |
+|----------|-------|-----------|----------|
+| **Cluster Info** | `get_cluster_info`, `list_namespaces`, `list_nodes` (includes **GPU(alloc)** column), `get_node_health` | 4 | 4 |
+| **Resources** | `list_pods`, `list_deployments`, `list_services`, `list_ingresses`, `list_gateway_api`, `list_hpas`, `list_resource_quotas`, `list_pod_disruption_budgets`, `list_resources`, `describe_resource`, `get_resource_usage` | 11 | 11 |
+| **Diagnostics** | `diagnose_pod`, `get_pod_logs`, `get_events` | 3 | 3 |
+| **Management** | `scale_deployment`<sup>Pro</sup>, `restart_deployment`<sup>Pro</sup>, `rollout_history`<sup>Pro</sup>, `rollback_deployment`<sup>Pro</sup>, `cordon_node`<sup>Pro</sup>, `uncordon_node`<sup>Pro</sup>, `delete_resource`<sup>Pro</sup>, `apply_manifest`<sup>Pro</sup>, `validate_manifest`<sup>Pro</sup> | 0 | 9 |
+| **Platform / Posture** | `inspect_rbac`, `list_storage_overview`, `cert_manager_health`<sup>Pro</sup>, `summarize_network_policies`, `diagnose_service_endpoints`<sup>Pro</sup>, `summarize_policy_engines` | 4 | 6 |
+| **Security Posture** | `summarize_pod_security_standards`<sup>Pro</sup>, `audit_service_accounts`<sup>Pro</sup>, `summarize_image_vulnerabilities`<sup>Pro</sup>, `audit_secret_hygiene`<sup>Pro</sup> | 0 | 4 |
+| **Workloads** | `list_daemonsets`, `restart_daemonset`<sup>Pro</sup>, `list_statefulsets`, `scale_statefulset`<sup>Pro</sup>, `restart_statefulset`<sup>Pro</sup>, `list_cronjobs`, `list_jobs`, `trigger_cronjob`<sup>Pro</sup>, `analyze_pod_disruption`<sup>Pro</sup> | 4 | 9 |
+| **Cluster Intelligence** | `cluster_health_score`<sup>Pro</sup>, `scan_deprecations`<sup>Pro</sup>, `unused_resource_report`<sup>Pro</sup> | 0 | 3 |
+| **Advanced Storage** | `list_csi_drivers` (capabilities + node registration), `list_volume_snapshots`<sup>Pro</sup> (snapshot.storage.k8s.io), `analyze_storage_capacity`<sup>Pro</sup> (PV/PVC utilization + CSIStorageCapacity) | 1 | 3 |
+| **Advanced Networking** | `list_ingress_classes`, `detect_service_mesh` (Istio/Linkerd/Cilium + sidecar status), `detect_cni` (Calico/Cilium/Flannel/AWS VPC/etc.), `diagnose_coredns`, `analyze_network_reachability`<sup>Pro</sup> (NetworkPolicy posture), `visualize_network_policies`<sup>Pro</sup> (Mermaid graph), `simulate_pod_reachability`<sup>Pro</sup> (pure-logic NetworkPolicy walker), `visualize_egress_allowances`<sup>Pro</sup> (NS → external CIDR Mermaid), `find_unprotected_workloads`<sup>Pro</sup> (zero-trust gap detector), `audit_loadbalancers`<sup>Pro</sup> (LB services + pending allocations), `port_conflict_check`<sup>Pro</sup> (NodePort + hostNetwork conflicts), `dns_lookup` (cluster-DNS view of any hostname) | 5 | 12 |
+| **Ingress Audit** | `audit_ingress_endpoints`<sup>Pro</sup> (backends + TLS), `audit_ingress_tls`<sup>Pro</sup> (cert expiry, sorted by urgency), `visualize_ingress_topology`<sup>Pro</sup> (Mermaid Ingress → Service → Pod chains), `test_ingress_connectivity`<sup>Pro</sup> (synthetic curl probe with timing breakdown) | 0 | 4 |
+| **Access Control (RBAC YAML)** | `grant_namespace_access`<sup>Pro</sup> (viewer/editor/admin), `grant_resource_access`<sup>Pro</sup> (least-privilege Role generator + lint warnings), `revoke_access`<sup>Pro</sup> (find + remove all bindings) | 0 | 3 |
+| **Compliance Reporting** | `generate_compliance_report`<sup>Pro</sup> — aggregates evidence from 11 audit-relevant tools and exports to **Markdown + PDF + DOCX**. Supports CIS Kubernetes Benchmark, SOC 2, ISO 27001, NIST 800-53, PCI-DSS, HIPAA, or comprehensive (all). Multi-cluster optional. | 0 | 1 |
+| **CRDs & Operators** | `list_crds`, `describe_crd`, `count_custom_resources` (find bloat), `detect_operators` (combines OLM + known-group + Deployment-pattern signals), `audit_finalizers`<sup>Pro</sup> (stuck-Terminating resources + unstuck recipes), `audit_operator_rbac`<sup>Pro</sup> (flag operators running with cluster-admin), `find_orphan_crs`<sup>Pro</sup> (CRs after operator uninstall), `audit_crd_versions`<sup>Pro</sup> (multi-version + conversion strategy + preserveUnknownFields), `list_olm_subscriptions`<sup>Pro</sup>, `visualize_operators`<sup>Pro</sup> (Mermaid: operators → CRDs → CR counts) | 4 | 10 |
+| **Visualization** | `visualize_cluster_topology`, `visualize_namespace`, `visualize_network`, `visualize_app_architecture`, `analyze_connections`<sup>Pro</sup> | 4 | 5 |
+| **Rendered Diagrams** | `render_cluster_topology`, `render_namespace`, `render_network`, `render_app_architecture`, `render_app_architecture_premium`<sup>Pro</sup>, `render_gpu_dashboard`, `render_gpu_metrics`, `render_gpu_sparkline` | 7 | 8 |
+| **3D Visualization** | `render_3d_topology`<sup>Pro</sup> — interactive Three.js 3D cluster topology returned as MCP `EmbeddedResource` (HTML) + auto-opens in browser | 0 | 1 |
+| **Multi-Cluster** | `list_contexts`, `switch_context`, `multi_cluster_overview`<sup>Pro</sup> | 2 | 3 |
+| **Pod Exec** | `exec_command`<sup>Pro</sup> | 0 | 1 |
+| **Helm** | `helm_list`, `helm_get_values`, `helm_install`<sup>Pro</sup>, `helm_uninstall`<sup>Pro</sup> | 2 | 4 |
+| **Cost Analysis** | `analyze_cost`<sup>Pro</sup>, `rightsizing_report`<sup>Pro</sup> | 0 | 2 |
+| **OpenShift** | `openshift_detect`, `openshift_list_routes`, `openshift_list_projects`, `openshift_list_builds` | 4 | 4 |
+| **ArgoCD** | `argocd_detect`, `argocd_list_apps`, `argocd_get_app`<sup>Pro</sup>, `argocd_list_projects`, `argocd_app_history`<sup>Pro</sup>, `argocd_sync_app`<sup>Pro</sup>, `argocd_rollback_app`<sup>Pro</sup>, `visualize_argocd`<sup>Pro</sup> | 3 | 8 |
+| **Flux CD** | `flux_detect`, `flux_list_sources`, `flux_list_kustomizations`, `flux_list_helmreleases`, `visualize_flux` | 5 | 5 |
+| **Tekton** | `tekton_detect`, `tekton_list_pipelines`, `tekton_list_runs`, `tekton_list_tasks`, `visualize_tekton`<sup>Pro</sup> | 4 | 5 |
+| **GitOps Overview** | `visualize_gitops`<sup>Pro</sup> — unified Mermaid diagram of all detected CD tools | 0 | 1 |
+| **GPU / Accelerators** | `list_gpu_workloads`, `gpu_cluster_readiness`, `visualize_gpu_allocation`<sup>Pro</sup>, `visualize_gpu_metrics`<sup>Pro</sup>, `gpu_nvidia_smi`<sup>Pro</sup>, `get_gpu_promql_reference` | 3 | 6 |
+| **Observability** | `get_server_stats` (OpenTelemetry), `prometheus_query`<sup>Pro</sup>, `loki_query`<sup>Pro</sup> | 1 | 3 |
+| **License** | `get_license_info`, `register_license` | 2 | 2 |
+| **Total** | | **73** | **140** |
 
 Further roadmap items (HTTP MCP transport, deeper GitOps) are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -45,7 +50,7 @@ KubeCraft returns visual content using multiple MCP content types, with automati
 | Content | MCP response type | Inline rendering | Fallback |
 |---|---|---|---|
 | **PNG diagrams** (`render_*`) | `ImageContent` (base64 PNG) | Cursor renders inline | Auto-opens saved PNG in default viewer; also saved to `KUBECRAFT_OUTPUT_DIR` |
-| **3D topology** (`render_3d_topology`) | `EmbeddedResource` (base64 HTML, `text/html`) | Future clients that support `EmbeddedResource` | Auto-opens HTML in default browser; also saved to `KUBECRAFT_OUTPUT_DIR` or temp dir |
+| **3D topology** (`render_3d_topology`, Pro) | `EmbeddedResource` (base64 HTML, `text/html`) | Future clients that support `EmbeddedResource` | Auto-opens HTML in default browser; also saved to `KUBECRAFT_OUTPUT_DIR` or temp dir |
 | **Mermaid text** (`visualize_*`) | `TextContent` (markdown) | Cursor + Claude Desktop render natively | Copy Mermaid block to any Mermaid renderer |
 
 **Auto-open behavior:** When `KUBECRAFT_OUTPUT_DIR` is configured and writable, rendered PNGs and 3D HTML files are saved to disk and automatically opened in the user's default browser or image viewer. Inside Docker containers, auto-open works only when the container can reach the host display (e.g. via X11 forwarding or host networking); otherwise, open the saved files from the host-mounted output directory.
@@ -110,7 +115,7 @@ Create or edit `.cursor/mcp.json` in your project:
 }
 ```
 
-**3D topology viewer (HTTP link):** The **Viewer URL** works only while the Kubecraft process is running. If you run a one-off `python -c` locally, the server exits immediately and the link will show **connection refused**. On **Docker Desktop** (Windows/macOS), `--network=host` does not publish the container's loopback to your host browser like it does on Linux; prefer opening the saved **HTML file** from `KUBECRAFT_OUTPUT_DIR`, or publish a fixed port, for example add to `args`: `"run", "--rm", "-i", "-p", "8765:8765",` plus `-e`, `KUBECRAFT_VIEWER_BIND=0.0.0.0:8765`, `-e`, `KUBECRAFT_VIEWER_EXPOSE=1`, then use `http://127.0.0.1:8765` plus the path from the tool output (copy it exactly; the token is case-sensitive).
+**3D topology viewer (HTTP link, KubeCraft Pro):** The **Viewer URL** works only while the Kubecraft process is running. If you run a one-off `python -c` locally, the server exits immediately and the link will show **connection refused**. On **Docker Desktop** (Windows/macOS), `--network=host` does not publish the container's loopback to your host browser like it does on Linux; prefer opening the saved **HTML file** from `KUBECRAFT_OUTPUT_DIR`, or publish a fixed port, for example add to `args`: `"run", "--rm", "-i", "-p", "8765:8765",` plus `-e`, `KUBECRAFT_VIEWER_BIND=0.0.0.0:8765`, `-e`, `KUBECRAFT_VIEWER_EXPOSE=1`, then use `http://127.0.0.1:8765` plus the path from the tool output (copy it exactly; the token is case-sensitive).
 
 ### Configure in Claude Desktop
 
@@ -172,7 +177,7 @@ claude mcp add kubecraft \
 
 ## Built-in Chat UI (Web mode)
 
-KubeCraft ships with a full React/TypeScript chat UI bundled in the same Docker image. It exposes the entire 115-tool surface as a conversational interface backed by your choice of LLM (Claude, OpenAI, or Azure OpenAI) — the LLM decides when to call MCP tools and the UI streams the results back with markdown, embedded PNG diagrams, and an interactive 3D topology viewer.
+KubeCraft ships with a full React/TypeScript chat UI bundled in the same Docker image. It exposes the full tool surface (73 Community tools, or 140 with KubeCraft Pro installed) as a conversational interface backed by your choice of LLM (Claude, OpenAI, or Azure OpenAI) — the LLM decides when to call MCP tools and the UI streams the results back with markdown, embedded PNG diagrams, and (with Pro) an interactive 3D topology viewer.
 
 ### Pages
 
@@ -183,9 +188,9 @@ KubeCraft ships with a full React/TypeScript chat UI bundled in the same Docker 
 - **Audit** — every MCP tool call ever executed (compliance trail).
 - **Settings** — provider config, license registration, full tool inventory.
 
-### Compliance reporting
+### Compliance reporting (KubeCraft Pro)
 
-KubeCraft's `generate_compliance_report` tool produces audit-ready PDF and Word documents mapped to the major compliance frameworks. Run it from chat with one prompt like *"Generate a SOC 2 compliance audit report and export PDF + Word"*.
+KubeCraft Pro's `generate_compliance_report` tool produces audit-ready PDF and Word documents mapped to the major compliance frameworks. Run it from chat with one prompt like *"Generate a SOC 2 compliance audit report and export PDF + Word"*.
 
 **Frameworks supported:**
 
@@ -222,7 +227,7 @@ Assistant replies and tool outputs are rendered with **GitHub-flavored markdown*
 
 - **Mermaid diagrams** — fenced ` ```mermaid ` blocks (returned by `visualize_*` tools) are rendered as interactive SVG with a toolbar: **Copy source**, **Copy as PNG**, **Download PNG**, **Toggle source**, **Fullscreen**. Mermaid is lazy-loaded so the bundle stays slim for users who never see a diagram.
 - **PNG renders** — every `render_*` tool output (cluster topology, namespace, network, app architecture, premium architecture, GPU dashboard / metrics / sparkline) gets the same toolbar: **Copy PNG**, **Download**, **Open in new tab**, **Fullscreen**. Click the image to open it fullscreen; click the backdrop or press Esc to dismiss.
-- **3D HTML topology** (`render_3d_topology`) gets a matching panel: **Open viewer** (in-page iframe overlay), **New tab** (standalone Blob URL), **Download** (`.html` file), **Copy** (HTML source). Includes a size readout (e.g. "342 KB · self-contained Three.js HTML").
+- **3D HTML topology** (`render_3d_topology`, Pro) gets a matching panel: **Open viewer** (in-page iframe overlay), **New tab** (standalone Blob URL), **Download** (`.html` file), **Copy** (HTML source). Includes a size readout (e.g. "342 KB · self-contained Three.js HTML").
 - Syntax-highlighted fenced code blocks (highlight.js, common-language bundle)
 - Per-codeblock **Copy** button on hover
 - JSON auto-pretty-print when fenced as ` ```json `
@@ -272,7 +277,7 @@ The Settings page shows whether the active provider is configured and lists ever
 
 ### Tool surface limits per provider
 
-KubeCraft exposes 130+ tools, but **OpenAI and Azure OpenAI cap `tools` at 128 entries per request** (Anthropic has no practical limit). KubeCraft handles this transparently with a smart **tool selector** ([kubecraft_mcp/llm/tool_selector.py](kubecraft_mcp/llm/tool_selector.py)):
+The 73-tool Community build fits every provider's limit. With KubeCraft Pro installed, KubeCraft exposes 140 tools, but **OpenAI and Azure OpenAI cap `tools` at 128 entries per request** (Anthropic has no practical limit). KubeCraft handles this transparently with a smart **tool selector** ([kubecraft_mcp/llm/tool_selector.py](kubecraft_mcp/llm/tool_selector.py)):
 
 1. **Anthropic** — receives every tool, every turn. No filtering.
 2. **OpenAI / Azure OpenAI** — receives a relevant subset of ≤128 tools per turn, chosen by:
@@ -280,7 +285,7 @@ KubeCraft exposes 130+ tools, but **OpenAI and Azure OpenAI cap `tools` at 128 e
    - **Category routing**: keyword classifier on your most recent prompt + last few user messages → matches against a tool/category map.
    - **Priority padding**: any remaining slots are filled by global priority order (most universally useful tools first).
 
-You'll see the selected count in the server log on every turn (e.g. `Tool subset for openai: 128/130 tools`). If the LLM ever says it can't find a tool you expected, rephrase with stronger keywords ("audit my **RBAC** for risky bindings" rather than "check permissions") to surface the right category.
+You'll see the selected count in the server log on every turn (e.g. `Tool subset for openai: 128/140 tools`). If the LLM ever says it can't find a tool you expected, rephrase with stronger keywords ("audit my **RBAC** for risky bindings" rather than "check permissions") to surface the right category.
 
 ### Develop the UI locally
 
@@ -303,13 +308,13 @@ For production builds, the Dockerfile bundles `npm run build` output into `/app/
 |---|---|
 | `KUBECONFIG` | Path to kubeconfig file |
 | `KUBECRAFT_OUTPUT_DIR` | Directory for saving diagrams and 3D HTML files. Saved files are auto-opened in the default browser/viewer. Pre-created as `/output` inside the container image |
-| `KUBECRAFT_VIEWER_BIND` | Optional bind for built-in 3D viewer URL. Loopback: `127.0.0.1:0`, `localhost:0`, `::1:0`. With `KUBECRAFT_VIEWER_EXPOSE=1`, also `0.0.0.0:PORT` (for `docker run -p host:port`) |
-| `KUBECRAFT_VIEWER_EXPOSE` | Set to `1` to allow binding `0.0.0.0` so Docker port publishing works. The viewer still uses unguessable URLs; avoid on hostile networks without firewall rules |
-| `KUBECRAFT_CPU_HOUR_RATE` | Cost analysis CPU rate (default: $0.031/vCPU-hr) |
-| `KUBECRAFT_MEM_GIB_HOUR_RATE` | Cost analysis memory rate (default: $0.004/GiB-hr) |
+| `KUBECRAFT_VIEWER_BIND` | Pro (`render_3d_topology`): optional bind for the built-in 3D viewer URL. Loopback: `127.0.0.1:0`, `localhost:0`, `::1:0`. With `KUBECRAFT_VIEWER_EXPOSE=1`, also `0.0.0.0:PORT` (for `docker run -p host:port`) |
+| `KUBECRAFT_VIEWER_EXPOSE` | Pro (`render_3d_topology`): set to `1` to allow binding `0.0.0.0` so Docker port publishing works. The viewer still uses unguessable URLs; avoid on hostile networks without firewall rules |
+| `KUBECRAFT_CPU_HOUR_RATE` | Pro (`analyze_cost`): CPU rate (default: $0.031/vCPU-hr) |
+| `KUBECRAFT_MEM_GIB_HOUR_RATE` | Pro (`analyze_cost`): memory rate (default: $0.004/GiB-hr) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry OTLP endpoint for trace export |
-| `ARGOCD_SERVER` | ArgoCD server URL for sync/rollback actions (e.g. `https://argocd.example.com`) |
-| `ARGOCD_TOKEN` | ArgoCD API token for authenticated REST operations |
+| `ARGOCD_SERVER` | Pro: ArgoCD server URL for sync/rollback actions (e.g. `https://argocd.example.com`) |
+| `ARGOCD_TOKEN` | Pro: ArgoCD API token for authenticated REST operations (`argocd_detect` also reports whether it is set) |
 | `KUBECRAFT_PROMETHEUS_URL` | Prometheus base URL for `prometheus_query`, `visualize_gpu_metrics`, `render_gpu_metrics`, `render_gpu_sparkline` (e.g. `https://prometheus.example.com`) |
 | `KUBECRAFT_PROMETHEUS_TOKEN` | Optional Bearer token for Prometheus |
 | `KUBECRAFT_PROMETHEUS_USER` / `KUBECRAFT_PROMETHEUS_PASSWORD` | Optional basic auth for Prometheus (used instead of token when both are set) |
@@ -317,8 +322,8 @@ For production builds, the Dockerfile bundles `npm run build` output into `/app/
 | `KUBECRAFT_LOKI_TOKEN` | Optional Bearer token for Loki |
 | `KUBECRAFT_LOKI_USER` / `KUBECRAFT_LOKI_PASSWORD` | Optional basic auth for Loki |
 | `KUBECRAFT_LOKI_ORG_ID` | Optional `X-Scope-OrgID` header for multi-tenant Loki |
-| `KUBECRAFT_LICENSE_KEY` | License key (overrides file-based license) |
-| `KUBECRAFT_EMAIL` | Email address for license registration |
+| `KUBECRAFT_LICENSE_KEY` | KubeCraft Pro license key (overrides file-based license; unused by the Community build) |
+| `KUBECRAFT_EMAIL` | Email address for KubeCraft Pro license registration |
 | `KUBECRAFT_MODE` | `stdio` (default — MCP) or `http` (web UI on port 8080). Equivalent to passing `--http` |
 | `KUBECRAFT_HTTP_HOST` | Bind address for web mode (default `0.0.0.0`) |
 | `KUBECRAFT_HTTP_PORT` | Port for web mode (default `8080`) |
@@ -339,50 +344,40 @@ kubecraft-mcp-server/
 ├── Dockerfile
 ├── pyproject.toml
 ├── kubecraft_mcp/
-│   ├── server.py              # MCP server entry point (140 tools)
-│   ├── licensing.py           # 30-day trial + commercial license management
+│   ├── server.py              # MCP server entry point (73 Community tools)
+│   ├── registry.py            # Tool registry (ToolSpec: schema + handler + tier + kind)
+│   ├── plugins.py             # Entry-point plugin loader (how KubeCraft Pro adds its tools)
+│   ├── licensing.py           # Edition seam: reports Community edition; KubeCraft Pro adds trials + license keys
 │   ├── observability.py       # OpenTelemetry tracing + server stats
 │   ├── k8s/
 │   │   ├── client.py          # Kubernetes API client wrapper
 │   │   ├── formatters.py      # Resource formatting utilities
 │   │   ├── mermaid.py         # Mermaid diagram generation
 │   │   ├── metrics_backend.py # Prometheus/Loki query backend
-│   │   ├── renderer.py        # Pillow-based PNG dashboard renderer
-│   │   ├── topology_3d.py     # Three.js 3D topology viewer + auto-open
+│   │   ├── renderer.py        # Shared colour palette for the Pillow renderers
 │   │   ├── gpu_utils.py       # GPU extended-resource detection helpers
 │   │   ├── gpu_renderer.py    # Pillow PNG dashboards for GPU allocation / metrics
 │   │   └── logo_gen.py        # Programmatic KubeCraft logo generator
 │   └── tools/
 │       ├── cluster.py         # Cluster-level tools
-│       ├── cleanup.py         # Unused resource cleanup report
-│       ├── cost.py            # Cost analysis and rightsizing
-│       ├── deprecation.py     # API deprecation scanner
 │       ├── diagnostics.py     # Pod diagnostics and logs
-│       ├── exec.py            # Pod exec (command execution)
 │       ├── gateway_api.py     # Gateway API (HTTPRoute, GRPCRoute)
 │       ├── gpu.py             # GPU workloads, readiness, Prometheus, nvidia-smi
-│       ├── health.py          # Composite cluster health score
-│       ├── helm.py            # Helm integration
-│       ├── management.py      # Scale, restart, cordon, apply
+│       ├── helm.py            # Helm releases + values (read-only)
 │       ├── multicluster.py    # Multi-cluster context management
 │       ├── openshift.py       # OpenShift-specific tools
 │       ├── platform_posture.py # Storage, cert-manager, NetworkPolicy, endpoints
 │       ├── policy_budgets.py  # PodDisruptionBudget listing
 │       ├── policy_engines.py  # Kyverno / Gatekeeper policy summaries
 │       ├── rbac_inspector.py  # RBAC role/binding inspection
-│       ├── access_control.py  # RBAC YAML generators: grant_namespace_access, grant_resource_access, revoke_access
-│       ├── compliance.py      # Compliance audit report generator (CIS/SOC2/ISO27001/NIST/PCI/HIPAA → Markdown/PDF/DOCX)
-│       ├── operators.py       # CRD & operator essentials (10 tools)
-│       ├── ingress_audit.py   # Per-Ingress endpoint health + TLS cert decoding
-│       ├── network_advanced.py # IngressClasses, service mesh, CNI, CoreDNS, reachability + Mermaid graph + pod reachability simulator
-│       ├── render.py          # Image rendering (PNG + 3D HTML + auto-open)
+│       ├── operators.py       # CRD & operator discovery (4 tools)
+│       ├── network_advanced.py # IngressClasses, service mesh, CNI, CoreDNS, DNS lookup
+│       ├── render.py          # PNG rendering (mermaid.ink + Pillow GPU dashboards) + auto-open
 │       ├── resources.py       # Resource listing and describe
-│       ├── security_posture.py # PSS, SA audit, image vulns, secret hygiene
-│       ├── storage_advanced.py # CSI drivers, VolumeSnapshots, storage capacity
+│       ├── storage_advanced.py # CSI drivers
 │       ├── visualization.py   # Mermaid text diagram tools
-│       ├── wave3_observability.py # Prometheus and Loki query tools
-│       ├── workloads.py       # DaemonSet, StatefulSet, CronJob/Job, disruption
-│       ├── argocd.py          # ArgoCD integration (CRD + REST API)
+│       ├── workloads.py       # DaemonSet, StatefulSet, CronJob/Job listing
+│       ├── argocd.py          # ArgoCD detection + app/project listing (CRD-based)
 │       ├── flux.py            # Flux CD integration (CRD-based)
 │       └── tekton.py          # Tekton CI/CD integration (CRD-based)
 ├── kubecraft_mcp/llm/         # Multi-provider LLM bridge (web mode)
@@ -521,8 +516,9 @@ These already have routable hostnames, so this issue only affects local clusters
 
 ## License
 
-KubeCraft MCP Server is a commercial product by [CloudCraft Labs](https://www.cloudcraftlabs.io).
+The KubeCraft MCP Server **Community Edition** in this repository is open source under the [MIT License](LICENSE) — all 73 Community tools, no trial, no license key.
 
-- **30-day free trial** — no credit card required
-- **$200/year** after trial — one license, unlimited clusters
-- Use `get_license_info` and `register_license` tools to manage your license
+**KubeCraft Pro** is a separately licensed add-on from [CloudCraft Labs](https://www.cloudcraftlabs.io) that registers 67 additional tools (140 total). Pro includes a 30-day trial and commercial license keys; see [cloudcraftlabs.io](https://cloudcraftlabs.io/pricing) for details.
+
+- In the Community build, `get_license_info` reports the Community edition and `register_license` explains that registration applies to KubeCraft Pro
+- With Pro installed, the same two tools manage the Pro trial and license

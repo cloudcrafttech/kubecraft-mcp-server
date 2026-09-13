@@ -73,15 +73,15 @@ USER mcp
 # OCI image labels — surfaced by Docker Hub, Docker MCP Toolkit, and registry
 # scanners. Keep `image.source` and `image.url` accurate after any repo move
 # so the catalog tile and "View source" links work.
-LABEL org.opencontainers.image.title="KubeCraft MCP Server" \
-      org.opencontainers.image.description="Kubernetes MCP server with 140+ tools for cluster discovery, diagnostics, security posture, compliance reporting (CIS/SOC2/ISO27001/PCI-DSS/HIPAA), GitOps, GPU, and multi-cluster operations. Open-core (Community Edition free, Pro license unlocks advanced auditing and mutations)." \
+LABEL org.opencontainers.image.title="KubeCraft MCP Server (Community Edition)" \
+      org.opencontainers.image.description="KubeCraft MCP Community Edition: open-source (MIT) Kubernetes MCP server with 73 tools for cluster discovery, workloads, diagnostics, RBAC and NetworkPolicy inspection, GitOps detection (ArgoCD/Flux/Tekton), GPU readiness, and Mermaid/PNG diagrams, plus a built-in chat UI. KubeCraft Pro is a separate add-on." \
       org.opencontainers.image.vendor="CloudCraft Labs" \
       org.opencontainers.image.authors="Venkat Namala <venkat.namala@gmail.com>" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.source="https://github.com/venkatnamala/kubecraft-mcp-server" \
+      org.opencontainers.image.source="https://github.com/cloudcrafttech/kubecraft-mcp-server" \
       org.opencontainers.image.url="https://cloudcraftlabs.io" \
-      org.opencontainers.image.documentation="https://github.com/venkatnamala/kubecraft-mcp-server/blob/main/README.md" \
-      org.opencontainers.image.version="0.1.0"
+      org.opencontainers.image.documentation="https://github.com/cloudcrafttech/kubecraft-mcp-server/blob/main/README.md" \
+      org.opencontainers.image.version="0.2.0"
 
 VOLUME ["/home/mcp/.kube", "/home/mcp/.kubecraft", "/output"]
 

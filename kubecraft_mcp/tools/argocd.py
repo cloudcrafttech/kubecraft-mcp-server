@@ -1,17 +1,12 @@
-"""ArgoCD integration tools: detect, list applications/projects, sync history, and optional sync/rollback.
+"""ArgoCD integration tools: detect ArgoCD and list applications/projects (read-only).
 
-Read-only tools use Kubernetes CRDs (argoproj.io) and work without extra config.
-Mutation tools (sync, rollback) require ARGOCD_SERVER and ARGOCD_TOKEN env vars.
+These use the Kubernetes CRDs (argoproj.io) and work without extra config.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import os
-import urllib.request
-import urllib.error
-import ssl
 from typing import Optional
 
 from kubecraft_mcp.k8s.client import get_client
@@ -42,35 +37,6 @@ def _argocd_server() -> tuple[str, str] | None:
     if server and token:
         return server, token
     return None
-
-
-def _argocd_api_call(method: str, path: str, body: dict | None = None) -> dict | str:
-    creds = _argocd_server()
-    if not creds:
-        return (
-            "ArgoCD REST API not configured. Set ARGOCD_SERVER and ARGOCD_TOKEN "
-            "environment variables to enable sync/rollback operations.\n\n"
-            "Example:\n"
-            "  ARGOCD_SERVER=https://argocd.example.com\n"
-            "  ARGOCD_TOKEN=eyJhbG..."
-        )
-    server, token = creds
-    url = f"{server}{path}"
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    data = json.dumps(body).encode() if body else None
-
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
-            return json.loads(resp.read())
-    except urllib.error.HTTPError as exc:
-        return f"ArgoCD API error ({exc.code}): {exc.read().decode()[:500]}"
-    except Exception as exc:
-        return f"ArgoCD API error: {exc}"
 
 
 def argocd_detect() -> str:
@@ -207,11 +173,3 @@ def argocd_list_projects() -> str:
         ])
 
     return format_table(["PROJECT", "SOURCE REPOS", "DEST NAMESPACES", "ROLES", "AGE"], rows)
-
-
-
-
-
-
-
-

@@ -10,7 +10,6 @@ from kubecraft_mcp.k8s.client import get_client
 from kubecraft_mcp.k8s.formatters import age, format_table, truncate
 
 _MAX_ROWS = 150
-_SNAPSHOT_GROUP = "snapshot.storage.k8s.io"
 
 
 def list_csi_drivers() -> str:
@@ -91,40 +90,3 @@ def list_csi_drivers() -> str:
         "`pod-info` = mount receives pod metadata."
     )
     return "\n".join(lines).strip()
-
-
-
-
-
-
-def _parse_quantity(q: str) -> float:
-    """Parse a Kubernetes resource quantity string to bytes."""
-    if not q:
-        return 0
-    q = str(q).strip()
-    suffixes = {
-        "Ki": 1024, "Mi": 1024**2, "Gi": 1024**3, "Ti": 1024**4, "Pi": 1024**5,
-        "k": 1000, "M": 1000**2, "G": 1000**3, "T": 1000**4, "P": 1000**5,
-        "m": 0.001,
-    }
-    for suffix, mult in sorted(suffixes.items(), key=lambda x: -len(x[0])):
-        if q.endswith(suffix):
-            try:
-                return float(q[:-len(suffix)]) * mult
-            except ValueError:
-                return 0
-    try:
-        return float(q)
-    except ValueError:
-        return 0
-
-
-def _fmt_bytes(b: float) -> str:
-    """Format bytes as a human-readable string."""
-    if b <= 0:
-        return "0"
-    for unit in ("B", "Ki", "Mi", "Gi", "Ti"):
-        if b < 1024:
-            return f"{b:.1f} {unit}" if b != int(b) else f"{int(b)} {unit}"
-        b /= 1024
-    return f"{b:.1f} Pi"

@@ -14,10 +14,6 @@ from kubecraft_mcp.k8s.formatters import age, format_table, truncate
 _MAX_ROWS = 200
 
 
-def _dry_run_param(dry_run: bool) -> Optional[str]:
-    return "All" if dry_run else None
-
-
 # ── DaemonSet ─────────────────────────────────────────────────────────
 
 def list_daemonsets(namespace: Optional[str] = None) -> str:
@@ -226,17 +222,5 @@ def list_jobs(namespace: Optional[str] = None) -> str:
         ["NAMESPACE", "NAME", "COMPLETIONS", "FAILED", "DURATION", "STATUS", "AGE"],
         rows[:_MAX_ROWS],
     )
-
-
-
-
-# ── Pod Disruption Analysis ───────────────────────────────────────────
-
-def _match_labels(selector_labels: dict[str, str], pod_labels: dict[str, str]) -> bool:
-    """Return True if all selector labels match the pod labels."""
-    for k_, v in selector_labels.items():
-        if pod_labels.get(k_) != v:
-            return False
-    return True
 
 

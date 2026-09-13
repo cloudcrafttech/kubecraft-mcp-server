@@ -1,4 +1,4 @@
-"""Helm integration tools: list releases, get values, install, uninstall."""
+"""Helm integration tools: list releases and get values (read-only, via release Secrets)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import base64
 import gzip
 import json
 import logging
-import subprocess
 from typing import Optional
 
 from kubernetes.client.rest import ApiException
@@ -126,21 +125,3 @@ def helm_get_values(release: str, namespace: str = "default") -> str:
     import yaml
     header = f"Values for {release} (revision {latest_rev}):\n"
     return header + yaml.dump(user_values, default_flow_style=False, sort_keys=False)
-
-
-def _run_helm(*args: str, timeout: int = 60) -> tuple[int, str, str]:
-    """Run the helm CLI and return (exit_code, stdout, stderr)."""
-    cmd = ["helm"] + list(args)
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout,
-        )
-        return proc.returncode, proc.stdout, proc.stderr
-    except FileNotFoundError:
-        return 1, "", "helm binary not found. Ensure helm is installed in the container."
-    except subprocess.TimeoutExpired:
-        return 1, "", f"helm command timed out after {timeout}s"
-
-
-
-

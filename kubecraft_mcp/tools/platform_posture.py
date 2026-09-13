@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Optional
 
 from kubernetes.client import DiscoveryV1Api, StorageV1Api
@@ -12,16 +11,6 @@ from kubecraft_mcp.k8s.formatters import format_table, truncate
 
 CERT_MANAGER_GROUP = "cert-manager.io"
 _MAX_ROWS = 200
-
-
-def _fmt_ts(ts) -> str:
-    if ts is None:
-        return "—"
-    if isinstance(ts, datetime):
-        if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=timezone.utc)
-        return ts.strftime("%Y-%m-%d %H:%M UTC")
-    return str(ts)[:32]
 
 
 def list_storage_overview(namespace: Optional[str] = None) -> str:
@@ -154,20 +143,6 @@ def list_storage_overview(namespace: Optional[str] = None) -> str:
     return "\n".join(lines).strip()
 
 
-def _cert_manager_version(k) -> str:
-    try:
-        from kubernetes import client as k8s_client
-
-        for g in k8s_client.ApisApi(k.api_client).get_api_versions().groups:
-            if g.name == CERT_MANAGER_GROUP and g.preferred_version:
-                return g.preferred_version.version
-    except Exception:
-        pass
-    return "v1"
-
-
-
-
 def _np_selector_summary(spec: dict) -> str:
     ps = (spec or {}).get("podSelector") or {}
     match_labels = ps.get("matchLabels") or {}
@@ -261,29 +236,3 @@ def summarize_network_policies(namespace: Optional[str] = None) -> str:
     if len(rows) > _MAX_ROWS:
         table += f"\n\n*(Truncated; showing {_MAX_ROWS} of {len(rows)} policies.)*"
     return header + table
-
-
-def _legacy_ep_ready(ep) -> tuple[int, int]:
-    """Return (ready_addresses, not_ready_addresses) from v1 Endpoints."""
-    ready, not_ready = 0, 0
-    for s in ep.subsets or []:
-        ready += len(s.addresses or [])
-        not_ready += len(s.not_ready_addresses or [])
-    return ready, not_ready
-
-
-def _slice_ready_count(slices: list) -> int:
-    """Sum addresses on EndpointSlice endpoints marked Ready (missing Ready → treat as ready)."""
-    total = 0
-    for sl in slices:
-        for ep in sl.endpoints or []:
-            ready_ok = True
-            for c in ep.conditions or []:
-                if getattr(c, "type", None) == "Ready" and getattr(c, "status", None) == "False":
-                    ready_ok = False
-                    break
-            if ready_ok:
-                total += len(ep.addresses or [])
-    return total
-
-

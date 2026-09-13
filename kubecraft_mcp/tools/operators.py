@@ -612,7 +612,3 @@ def _olm_csv_deployment(spec: dict) -> Optional[str]:
 
 def _safe_id(s: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_]", "_", s)[:80]
-
-
-def _escape(s: str) -> str:
-    return str(s).replace('"', "'").replace("<", "&lt;").replace(">", "&gt;")

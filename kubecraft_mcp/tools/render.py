@@ -30,8 +30,6 @@ from kubecraft_mcp.k8s.mermaid import (
     namespace_diagram,
     network_diagram,
 )
-from kubecraft_mcp.k8s.renderer import render_architecture
-from kubecraft_mcp.k8s.topology_3d import render_3d_topology as _build_3d_topology
 from kubecraft_mcp.k8s.gpu_renderer import (
     render_gpu_dashboard_png,
     render_gpu_metrics_bars_png,

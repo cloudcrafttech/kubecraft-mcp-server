@@ -2,9 +2,9 @@
 #
 # Ships in docker/mcp-registry under servers/kubecraft-mcp/server.yaml.
 # This is the FREE tile: 73 tools fully working, no license required, no time
-# limit. Pro tools live in the same image but respond with a friendly upgrade
-# prompt — the catalog deliberately does not list them here so reviewers don't
-# trip on Pro-gated tools during `task build --tools`.
+# limit. The Community image contains only these 73 tools — no Pro code. KubeCraft
+# Pro is a separate, privately distributed image that layers the Pro package on
+# top of this one; it is not part of this image or this tile.
 #
 # TODO before submitting (placeholders intentionally left for the user):
 #   • <REPO_URL>      → the final GitHub URL after the planned repo rename
@@ -31,8 +31,8 @@ about:
     Kubernetes MCP server with 73 free tools for cluster discovery, workloads,
     diagnostics, basic visualization, RBAC inspection, GitOps detection
     (ArgoCD / Flux / Tekton), Helm read-only operations, GPU readiness, and
-    multi-context support. Read-only by default. Upgrade to KubeCraft Pro
-    (separate catalog tile) for compliance audit reports (CIS / SOC 2 / ISO
+    multi-context support. Read-only by default. KubeCraft Pro (a separate
+    image, not included here) adds compliance audit reports (CIS / SOC 2 / ISO
     27001 / PCI-DSS / HIPAA), security posture deep dives, cluster mutations
     (apply / scale / restart / delete), advanced networking diagnostics, and
     multi-cluster aggregation.
