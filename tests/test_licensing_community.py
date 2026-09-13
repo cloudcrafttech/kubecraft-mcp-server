@@ -15,6 +15,20 @@ def test_community_edition_when_no_provider():
     assert info.license_type == "community"
 
 
+def test_community_text_points_only_at_private_pro_distribution():
+    """Regression: the Community text told users to `pip install kubecraft-mcp-pro`,
+    a name not registered on PyPI (dependency-confusion risk). Pro is distributed
+    privately to licensed customers; the text must only link the purchase page."""
+    from kubecraft_mcp import licensing
+    licensing.set_license_provider(None)
+    text = licensing.get_license_info_text()
+    assert "pip install kubecraft-mcp-pro" not in text
+    assert "pull the Pro image" not in text
+    assert "pip install" not in text
+    assert "distributed privately to licensed customers" in text
+    assert licensing.PURCHASE_URL in text
+
+
 def test_register_license_community_stub():
     from kubecraft_mcp import licensing
     licensing.set_license_provider(None)

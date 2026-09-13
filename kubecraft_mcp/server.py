@@ -1266,7 +1266,7 @@ TOOL_DISPATCH = {
         namespace=args.get("namespace"),
     ),
     "gpu_cluster_readiness": lambda args: gpu.gpu_cluster_readiness(),
-    "get_license_info": lambda args: licensing.get_license_info_text(),
+    "get_license_info": lambda args: _handle_get_license_info(),
     "register_license": lambda args: _handle_register_license(args),
     # ── Security Posture (Wave 5) ────────────────────────────────────
     # ── Workloads (Wave 6) ───────────────────────────────────────────
@@ -1313,6 +1313,13 @@ TOOL_DISPATCH = {
 }
 
 
+
+
+def _handle_get_license_info() -> str:
+    """Show license info and re-sync the gate cache: the provider's info text
+    validates fresh, so refresh first so the tool output and the Pro gate agree."""
+    refresh_license()
+    return licensing.get_license_info_text()
 
 
 def _handle_register_license(args: dict) -> str:
@@ -1369,12 +1376,7 @@ def _bootstrap_registry() -> None:
     render_names = set(RENDER_DISPATCH)
     for tool in TOOLS:
         name = tool.name
-        if name == "render_3d_topology":
-            kind = "html_resource"
-        elif name in render_names:
-            kind = "image"
-        else:
-            kind = "text"
+        kind = "image" if name in render_names else "text"
         tier = "pro" if licensing.is_pro_tool(name) else "free"
         registry.register_tool(
             registry.ToolSpec(tool=tool, handler=_make_handler(name), tier=tier, kind=kind)

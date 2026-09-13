@@ -24,9 +24,9 @@ Run through these before forking the registry:
 
 - [ ] `LICENSE` file exists in repo root (MIT) — required by the catalog PR
       template's "Open Source" check.
-- [ ] All `<REPO_URL>` and `<COMMIT_SHA>` placeholders in
-      `catalog/kubecraft-mcp/server.yaml` have been replaced
-      (`<REPO_URL>` → `cloudcrafttech/kubecraft-mcp-server`).
+- [ ] The `<COMMIT_SHA>` placeholder (`source.commit`) in
+      `catalog/kubecraft-mcp/server.yaml` has been replaced with the full SHA
+      of the commit to pin.
 - [ ] `kubecraft_mcp/assets/logo.png` is committed and reachable via
       `https://raw.githubusercontent.com/cloudcrafttech/kubecraft-mcp-server/main/kubecraft_mcp/assets/logo.png`
       (open it in a browser to confirm).

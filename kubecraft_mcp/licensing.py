@@ -117,8 +117,8 @@ def get_license_info_text() -> str:
         "audits, cost analysis, mutating operations, advanced networking/operator",
         "audits, 3D topology, and observability bridges — require KubeCraft Pro.",
         "",
+        "KubeCraft Pro is distributed privately to licensed customers.",
         f"**Get Pro:** {PURCHASE_URL}",
-        "**Install:** `pip install kubecraft-mcp-pro` (or pull the Pro image).",
     ])
 
 

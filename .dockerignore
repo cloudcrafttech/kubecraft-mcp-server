@@ -5,3 +5,9 @@ __pycache__/
 .venv/
 dist/
 build/
+# Secrets and local UI build output never enter the build context
+.env
+.env.*
+*.pem
+ui/node_modules
+ui/dist

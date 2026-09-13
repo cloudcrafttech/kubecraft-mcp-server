@@ -20,10 +20,6 @@ def test_kinds_match_dispatch_tables():
     render = set(s.RENDER_DISPATCH)
     for name in registry.names():
         spec = registry.get_spec(name)
-        if name == "render_3d_topology":
-            assert spec.kind == "html_resource"
-        elif name in render:
-            assert spec.kind == "image"
-        else:
-            assert spec.kind == "text"
+        # Free ships no html_resource tools (the 3D viewer lives in Pro).
+        assert spec.kind == ("image" if name in render else "text")
         assert spec.tier == ("pro" if name in licensing.PRO_TOOLS else "free")

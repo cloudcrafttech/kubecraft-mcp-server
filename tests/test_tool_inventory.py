@@ -14,7 +14,7 @@ def _live_inventory():
     inv = {}
     for t in s.TOOLS:
         n = t.name
-        kind = "html_resource" if n == "render_3d_topology" else ("image" if n in render else "text")
+        kind = "image" if n in render else "text"
         inv[n] = {"tier": "pro" if n in licensing.PRO_TOOLS else "free", "kind": kind}
     return dict(sorted(inv.items()))
 

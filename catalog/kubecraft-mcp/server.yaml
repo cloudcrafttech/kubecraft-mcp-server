@@ -6,9 +6,9 @@
 # Pro is a separate, privately distributed image that layers the Pro package on
 # top of this one; it is not part of this image or this tile.
 #
-# TODO before submitting (placeholders intentionally left for the user):
-#   • <REPO_URL>      → the final GitHub URL after the planned repo rename
-#   • <COMMIT_SHA>    → the catalog-pinned commit (typically the latest tagged release)
+# source.commit is filled in at submission time: replace <COMMIT_SHA> with the
+# full 40-char SHA of the commit the catalog should pin (typically the latest
+# tagged release on main). The Docker MCP registry requires this key.
 
 name: kubecraft-mcp
 image: mcp/kubecraft-mcp
@@ -36,11 +36,11 @@ about:
     27001 / PCI-DSS / HIPAA), security posture deep dives, cluster mutations
     (apply / scale / restart / delete), advanced networking diagnostics, and
     multi-cluster aggregation.
-  icon: https://raw.githubusercontent.com/<REPO_URL>/main/kubecraft_mcp/assets/logo.png
+  icon: https://raw.githubusercontent.com/cloudcrafttech/kubecraft-mcp-server/main/kubecraft_mcp/assets/logo.png
 
 source:
-  project: https://github.com/<REPO_URL>
-  commit: <COMMIT_SHA>
+  project: https://github.com/cloudcrafttech/kubecraft-mcp-server
+  commit: <COMMIT_SHA>  # filled at submission time (see header)
 
 run:
   # Mount the user's kubeconfig as a single file at the path the container's

@@ -236,6 +236,8 @@ Assistant replies and tool outputs are rendered with **GitHub-flavored markdown*
 
 ### Run web mode
 
+> **Web mode has no authentication yet — bind it to localhost only** (`-p 127.0.0.1:8080:8080`, or `-e KUBECRAFT_HTTP_HOST=127.0.0.1` with `--network=host`); never publish it on a shared or public network.
+
 **Linux / WSL2 (recommended — uses host networking so the container can reach `127.0.0.1` clusters like kind/k3d/minikube):**
 
 ```bash
@@ -243,6 +245,7 @@ docker run --rm --network=host \
   -v ~/.kube:/home/mcp/.kube:ro \
   -e KUBECONFIG=/home/mcp/.kube/config \
   -e KUBECRAFT_MODE=http \
+  -e KUBECRAFT_HTTP_HOST=127.0.0.1 \
   -e KUBECRAFT_LLM_PROVIDER=anthropic \
   -e ANTHROPIC_API_KEY=sk-ant-... \
   kubecraft-mcp:latest
@@ -253,7 +256,7 @@ Open `http://localhost:8080`.
 **Docker Desktop (Windows / macOS — `--network=host` is a no-op there; use `host.docker.internal` to reach a localhost cluster):**
 
 ```bash
-docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway \
+docker run --rm -p 127.0.0.1:8080:8080 --add-host=host.docker.internal:host-gateway \
   -v ~/.kube:/home/mcp/.kube:ro \
   -e KUBECONFIG=/home/mcp/.kube/config \
   -e KUBECRAFT_MODE=http \
@@ -325,7 +328,7 @@ For production builds, the Dockerfile bundles `npm run build` output into `/app/
 | `KUBECRAFT_LICENSE_KEY` | KubeCraft Pro license key (overrides file-based license; unused by the Community build) |
 | `KUBECRAFT_EMAIL` | Email address for KubeCraft Pro license registration |
 | `KUBECRAFT_MODE` | `stdio` (default — MCP) or `http` (web UI on port 8080). Equivalent to passing `--http` |
-| `KUBECRAFT_HTTP_HOST` | Bind address for web mode (default `0.0.0.0`) |
+| `KUBECRAFT_HTTP_HOST` | Bind address for web mode (default `0.0.0.0`). Web mode has no authentication yet — set `127.0.0.1` when using `--network=host` so it is reachable from localhost only |
 | `KUBECRAFT_HTTP_PORT` | Port for web mode (default `8080`) |
 | `KUBECRAFT_INSTANCE_NAME` | Optional label shown in the UI header to distinguish multiple deployments |
 | `KUBECRAFT_LLM_PROVIDER` | `anthropic` (default), `openai`, or `azure-openai` |
@@ -467,10 +470,10 @@ kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
 **Fix on Linux / WSL2 — use host networking:**
 
 ```bash
-docker run --rm --network=host -e KUBECRAFT_MODE=http ... kubecraft-mcp:latest
+docker run --rm --network=host -e KUBECRAFT_MODE=http -e KUBECRAFT_HTTP_HOST=127.0.0.1 ... kubecraft-mcp:latest
 ```
 
-`--network=host` shares the container's network namespace with the host so `127.0.0.1:53842` resolves correctly. Note: with `--network=host` you don't need `-p 8080:8080` (and Docker will reject combining the two).
+`--network=host` shares the container's network namespace with the host so `127.0.0.1:53842` resolves correctly. Note: with `--network=host` you don't need `-p 127.0.0.1:8080:8080` (and Docker will reject combining the two).
 
 **Fix on Docker Desktop (Windows / macOS) — `--network=host` is a no-op:**
 
@@ -479,7 +482,7 @@ docker run --rm --network=host -e KUBECRAFT_MODE=http ... kubecraft-mcp:latest
 1. Add the host-gateway alias when you `docker run`:
 
    ```bash
-   docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway ...
+   docker run --rm -p 127.0.0.1:8080:8080 --add-host=host.docker.internal:host-gateway ...
    ```
 
 2. Make a **container-only kubeconfig copy** that rewrites the URL **and** turns off TLS verification:
@@ -496,7 +499,7 @@ docker run --rm --network=host -e KUBECRAFT_MODE=http ... kubecraft-mcp:latest
 3. Mount the rewritten file:
 
    ```bash
-   docker run --rm -p 8080:8080 --add-host=host.docker.internal:host-gateway \
+   docker run --rm -p 127.0.0.1:8080:8080 --add-host=host.docker.internal:host-gateway \
      -v ~/.kube/config.docker:/home/mcp/.kube/config:ro \
      -e KUBECRAFT_MODE=http -e ANTHROPIC_API_KEY=... \
      kubecraft-mcp:latest

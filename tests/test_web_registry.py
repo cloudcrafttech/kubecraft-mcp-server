@@ -303,6 +303,37 @@ def test_license_badge_reads_the_gate_license(web_client, pro_call_log):
     assert badge["status"] == "[EXPIRED] Trial expired."
 
 
+class _StatusTextProvider(_UpgradableProvider):
+    """Like the real Pro provider: `get_license_info_text` validates fresh."""
+
+    def get_license_info_text(self):
+        return f"**Status:** {self.validate_or_create().status_text()}"
+
+
+@pytest.mark.parametrize("before, after", [
+    (licensing.LicenseInfo(False, "expired", 0, "Trial expired."),
+     licensing.LicenseInfo(True, "paid", 365, "Paid license active")),
+    (licensing.LicenseInfo(True, "paid", 365, "Paid license active"),
+     licensing.LicenseInfo(False, "expired", 0, "License expired.")),
+])
+def test_get_license_info_tool_and_gate_agree(pro_call_log, before, after):
+    """Regression: the MCP `get_license_info` handler validated fresh while the
+    Pro gate kept its cached license, so the tool could say LICENSED while Pro
+    tools stayed gated (or say EXPIRED while they still ran)."""
+    provider = _StatusTextProvider()
+    provider.info = before
+    _startup_with(_pro_plugin(provider, pro_call_log))
+    assert (server.pro_gate(PRO_TOOL) is None) is before.valid
+
+    provider.info = after  # license changes behind the server's back
+    shown = anyio.run(server.handle_call_tool, "get_license_info", {})
+
+    assert shown.isError is False
+    assert after.status_text() in shown.content[0].text
+    assert (server.pro_gate(PRO_TOOL) is None) is after.valid
+    assert server.current_license().status_text() == after.status_text()
+
+
 def test_stdio_license_registration_refreshes_shared_gate(pro_call_log):
     provider = _UpgradableProvider()
     _startup_with(_pro_plugin(provider, pro_call_log))
